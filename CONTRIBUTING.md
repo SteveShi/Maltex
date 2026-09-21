@@ -24,7 +24,7 @@ By participating in this project, you are expected to uphold our [Code of Conduc
 
 ### Pull Requests
 
-1. **Fork the repository** and create your branch from `master`.
+1. **Fork the repository** and create your branch from `main`.
 2. **If you've added code that should be tested, add tests.**
 3. **Ensure the test suite passes.**
 4. **Make sure your code lints** and follows the existing project style.
