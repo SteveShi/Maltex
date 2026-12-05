@@ -314,7 +314,10 @@ final class DownloadTaskTests: XCTestCase {
 
         let taskWithCodeOnly = try JSONDecoder().decode(DownloadTask.self, from: jsonWithCodeOnly)
         XCTAssertNil(taskWithCodeOnly.errorMessage)
-        XCTAssertEqual(taskWithCodeOnly.localizedErrorDescription, "错误代码: 9")
+        XCTAssertEqual(
+            taskWithCodeOnly.localizedErrorDescription,
+            String(format: String(localized: "错误代码: %@"), "9")
+        )
     }
 
     // MARK: - Identifiable / Hashable 测试
