@@ -202,7 +202,7 @@ class EngineManager: ObservableObject {
         start(settings: settings)
     }
 
-    private func buildArguments(settings: SettingsStore) -> [String] {
+    func buildArguments(settings: SettingsStore) -> [String] {
         // aria2-next 2.4.x 已回退到标准 aria2(v2.1.4) 基线，参数与标准内核一致。
         // 仅 --detach-share-only 为其独有，单独按需追加。
         let isAria2Next = settings.aria2BinarySource == .bundledAria2Next
@@ -310,7 +310,7 @@ class EngineManager: ObservableObject {
 
     /// 归一化限速输入：空或 "0" 视为不限（返回 nil）。
     /// 纯数字按 KB/s 处理（追加 K）；带单位或小数（如 1.5M）原样传递，小数单位需 aria2-next。
-    private func normalizedSpeedLimit(_ raw: String) -> String? {
+    func normalizedSpeedLimit(_ raw: String) -> String? {
         let value = raw.trimmingCharacters(in: .whitespaces)
         guard !value.isEmpty, value != "0" else { return nil }
         if value.range(of: "^[0-9]+$", options: .regularExpression) != nil {
@@ -319,7 +319,7 @@ class EngineManager: ObservableObject {
         return value
     }
 
-    private func resolveBinaryURL(settings: SettingsStore) -> URL? {
+    func resolveBinaryURL(settings: SettingsStore) -> URL? {
         switch settings.aria2BinarySource {
         case .bundled:
             return bundledBinaryURL()
@@ -381,7 +381,7 @@ class EngineManager: ObservableObject {
         try? FileManager.default.removeItem(at: pidPath)
     }
 
-    private func verifyBinary(at url: URL, expectedType: SettingsStore.Aria2BinarySource) -> Bool {
+    func verifyBinary(at url: URL, expectedType: SettingsStore.Aria2BinarySource) -> Bool {
         // Check if file is executable
         guard FileManager.default.isExecutableFile(atPath: url.path) else {
             print("[Engine] Binary is not executable: \(url.path)")

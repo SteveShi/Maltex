@@ -1,0 +1,35 @@
+included:
+  - Maltex
+  - MaltexTests
+
+only_rules:
+  - custom_rules
+
+custom_rules:
+  no_window_group_in_app:
+    included: "Maltex/MaltexApp\\.swift"
+    name: "Single Window Scene"
+    regex: "\\bWindowGroup\\s*\\("
+    message: "MaltexApp must use a single-instance Window(\"Maltex\", id: \"main\"), not WindowGroup."
+    severity: error
+
+  no_transparent_titlebar_in_app:
+    included: "Maltex/MaltexApp\\.swift"
+    name: "Native Titlebar Surface"
+    regex: "titlebarAppearsTransparent\\s*=\\s*true"
+    message: "Do not force titlebarAppearsTransparent = true; let NavigationSplitView + .unified manage titlebar surfaces."
+    severity: error
+
+  no_hud_window_in_main_ui:
+    included: "Maltex/Views/(MainView|TaskSidebarView|TaskListView|TaskRowView|TaskInspectorView|MainStatusBarView)\\.swift"
+    name: "Native Main UI Surface (No HUD Material)"
+    regex: "\\.hudWindow\\b"
+    message: "Main window views must use native macOS semantic surfaces, never .hudWindow."
+    severity: error
+
+  no_hidden_scroll_bg_in_main_ui:
+    included: "Maltex/Views/(MainView|TaskSidebarView|TaskListView|TaskRowView|TaskInspectorView|MainStatusBarView)\\.swift"
+    name: "Native Main UI List Surface"
+    regex: "\\.scrollContentBackground\\(\\.hidden\\)"
+    message: "Main window views must not hide native list/sidebar backgrounds with .scrollContentBackground(.hidden)."
+    severity: error
