@@ -132,7 +132,10 @@ def check_concurrency_and_project_yml(errors: list[str]) -> None:
 
 def check_localization(errors: list[str]) -> None:
     xc_path = ROOT / "Maltex/Localizable.xcstrings"
-    data = json.loads(xc_path.read_text(encoding="utf-8"))
+    raw_xc = xc_path.read_text(encoding="utf-8")
+    if not raw_xc.endswith("\n"):
+        errors.append("Maltex/Localizable.xcstrings: missing trailing newline at EOF.")
+    data = json.loads(raw_xc)
     strings = data.get("strings", {})
 
     swift_files = sorted(glob.glob(str(ROOT / "Maltex/**/*.swift"), recursive=True))
@@ -168,12 +171,20 @@ def check_localization(errors: list[str]) -> None:
                 if key not in strings:
                     errors.append(f"{rel}: {label} literal missing from Localizable.xcstrings: {key!r}")
 
+    fmt_re = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|@|f|\.\df|u|llu)")
     for key, entry in sorted(strings.items()):
         if key in EN_ALLOWLIST:
             continue
         en_val = entry.get("localizations", {}).get("en", {}).get("stringUnit", {}).get("value")
         if not en_val:
             errors.append(f"Maltex/Localizable.xcstrings: missing English translation for key {key!r}")
+            continue
+        key_specs = sorted(fmt_re.findall(key))
+        en_specs = sorted(fmt_re.findall(en_val))
+        if key_specs != en_specs:
+            errors.append(
+                f"Maltex/Localizable.xcstrings: format specifier mismatch for {key!r}: key={key_specs} vs en={en_specs}"
+            )
 
 
 def main() -> int:

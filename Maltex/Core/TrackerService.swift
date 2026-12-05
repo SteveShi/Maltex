@@ -224,8 +224,12 @@ final class TrackerService {
     /// suitable for use as a tracker source.
     nonisolated static func isValidTrackerSourceURL(_ input: String) -> Bool {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let url = URL(string: trimmed),
-            let scheme = url.scheme?.lowercased()
+        guard !trimmed.isEmpty,
+            !trimmed.contains(where: \.isWhitespace),
+            let url = URL(string: trimmed),
+            let scheme = url.scheme?.lowercased(),
+            let host = url.host,
+            !host.isEmpty
         else {
             return false
         }
