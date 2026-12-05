@@ -59,6 +59,12 @@ class TaskStore: ObservableObject {
             .reduce(Int64(0)) { $0 + $1.downloadSpeed }
     }
 
+    /// 当前所有活跃与做种任务的实时上传速度之和（字节/秒），用于状态栏聚合展示。
+    var totalUploadSpeed: Int64 {
+        tasks.filter { $0.status == .active }
+            .reduce(Int64(0)) { $0 + $1.uploadSpeed }
+    }
+
     // History
     let historyStore = HistoryStore()
 

@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.3] - 2026-12-05
+
+### Added
+- Added toolbar search filtering tasks by name or save folder, with a one-click jump to All Tasks when matches exist in other categories.
+- Added hover quick actions on task rows to pause, resume, or reveal downloaded files directly in Finder.
+- Added a bottom status bar displaying task counts and live aggregate download and upload speeds.
+- Added a multi-selection summary view in the Inspector with combined size, speed, and batch start, pause, and delete actions.
+
+### Improved
+- Redesigned the main window around native macOS surfaces for crisp legibility in both Light and Dark Mode, replacing the translucent HUD backdrop.
+- Replaced the manual right sidebar with the native macOS Inspector spanning the unified toolbar, opened explicitly via the toolbar button, Command+I, context menu, or double-click instead of popping open on every click.
+- Reorganized the left sidebar into Transfers and Records groups with live count badges, and streamlined the unified toolbar with standard Command+N and Command+R shortcuts.
+- Refined task rows with status icon badges, middle-truncated filenames, clamped progress bars, and monospaced numeric telemetry that adapts cleanly to narrow windows.
+
+### Fixed
+- Fixed low contrast and visual muddiness in Light Mode and over busy wallpapers caused by stacked HUD visual effect layers.
+- Fixed progress bars throwing layout warnings on zero-byte or freshly queued tasks.
+
+---
+
+### Chinese
+### 新增
+- 新增工具栏搜索框，支持按文件名和保存路径实时过滤，当前分类无结果时可一键切至「所有任务」查看匹配项。
+- 新增任务行悬浮快捷操作，可直接暂停、继续或在 Finder 中定位文件。
+- 新增底部状态栏，实时显示当前任务数、已选数以及全局上下行速率汇总。
+- 检查器新增多选汇总视图，选中多个任务时可查看合并大小、总速率并执行批量开始、暂停与删除。
+
+### 优化
+- 全面重构主界面并采用 macOS 原生语义表面，彻底移除整窗 HUD 模糊透底，显著提升浅色与深色模式下的清晰度与层次感。
+- 将旧版手写右侧详情栏替换为贯通标题栏的系统原生检查器，单击任务仅选中不再强行弹窗，改为通过工具栏按钮、⌘I、右键菜单或双击按需开关。
+- 左侧边栏重新划分为「传输中」与「记录」分组并加入实时计数徽章，顶部工具栏精简分层并补齐 ⌘N 新建与 ⌘R 刷新快捷键。
+- 重塑任务行排版，加入状态图标徽章、中段省略文件名、防跳动等宽数字与窄窗自适应元数据展示。
+
+### 修复
+- 修复浅色模式及复杂壁纸下因多层半透明材质叠加导致的界面发灰与对比度不足问题。
+- 修复 0 字节或刚入队任务在进度条计算时可能触发边界异常的问题。
+
+---
+
 ## [1.2.2] - 2026-09-06
 
 ### Fixed

@@ -5,6 +5,8 @@ extension Notification.Name {
     static let maltexOpenFileURL = Notification.Name("maltex.openFileURL")
     static let maltexShowWhatsNew = Notification.Name("maltex.showWhatsNew")
     static let maltexToggleInspector = Notification.Name("maltex.toggleInspector")
+    static let maltexNewTask = Notification.Name("maltex.newTask")
+    static let maltexRefreshTasks = Notification.Name("maltex.refreshTasks")
 }
 
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -72,8 +74,6 @@ struct MaltexApp: App {
                 }
                 .onWindow { window in
                     guard let window = window else { return }
-                    window.titlebarAppearsTransparent = true
-                    window.styleMask.insert(.fullSizeContentView)
                     window.minSize = NSSize(width: 850, height: 520)
                 }
                 .task {
@@ -83,21 +83,34 @@ struct MaltexApp: App {
                     await autoSyncTrackersOnLaunch()
                 }
         }
+        .defaultSize(width: 1020, height: 640)
         .handlesExternalEvents(matching: ["main", "*"])
         .windowToolbarStyle(.unified)
         .commands {
             SidebarCommands()
+            CommandGroup(replacing: .newItem) {
+                Button(String(localized: "新建任务")) {
+                    NotificationCenter.default.post(name: .maltexNewTask, object: nil)
+                }
+                .keyboardShortcut("n", modifiers: .command)
+            }
             CommandGroup(after: .appInfo) {
                 Button(LocalizedStringKey("Check for Updates...")) {
                     updater.checkForUpdates()
                 }
                 .disabled(!updater.canCheckForUpdates)
-
+            }
+            CommandGroup(replacing: .help) {
                 Button(LocalizedStringKey("新功能介绍...")) {
                     NotificationCenter.default.post(name: .maltexShowWhatsNew, object: nil)
                 }
             }
             CommandGroup(after: .windowList) {
+                Button(String(localized: "刷新列表")) {
+                    NotificationCenter.default.post(name: .maltexRefreshTasks, object: nil)
+                }
+                .keyboardShortcut("r", modifiers: .command)
+
                 Button(String(localized: "显示任务详情")) {
                     NotificationCenter.default.post(name: .maltexToggleInspector, object: nil)
                 }

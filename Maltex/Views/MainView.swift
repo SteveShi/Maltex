@@ -1,45 +1,92 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 
 struct MainView: View {
-    @State private var selection: String? = "downloading"
-    @State private var isShowingAddTask = false
-    @State private var isShowingWhatsNew = false
-    @AppStorage("lastPresentedWhatsNewVersion") private var lastPresentedWhatsNewVersion = ""
-    @State private var selectedTaskGids: Set<String> = []
-    @State private var confirmTask: DownloadTask? = nil
-    @State private var pendingRevealGid: String? = nil
-    @State private var isInspectorPresented: Bool = false
     @EnvironmentObject var taskStore: TaskStore
     @EnvironmentObject var settings: SettingsStore
+
+    @AppStorage("lastPresentedWhatsNewVersion") private var lastPresentedWhatsNewVersion = ""
     @StateObject private var engine = EngineManager.shared
+
+    @State private var selection: TaskFilter?
+    @State private var searchText = ""
+    @State private var selectedTaskGids: Set<String>
+    @State private var isShowingAddTask = false
+    @State private var isShowingWhatsNew = false
+    @State private var isInspectorPresented: Bool
+    @State private var confirmTask: DownloadTask?
+    @State private var pendingRevealGid: String?
+    @State private var pendingDeleteGids: Set<String> = []
+    @State private var showDeleteConfirm = false
+
+    init(
+        initialSelection: TaskFilter? = .downloading,
+        initialSelectedTaskGids: Set<String> = [],
+        initialInspectorPresented: Bool = false
+    ) {
+        _selection = State(initialValue: initialSelection)
+        _selectedTaskGids = State(initialValue: initialSelectedTaskGids)
+        _isInspectorPresented = State(initialValue: initialInspectorPresented)
+    }
+
+    private var engineStatus: EngineConnectionStatus {
+        if engine.isRunning && taskStore.isConnected {
+            return .normal
+        }
+        if engine.isRunning && taskStore.lastError == nil {
+            return .connecting
+        }
+        return .error
+    }
+
+    private var selectedTasks: [DownloadTask] {
+        taskStore.tasks.filter { selectedTaskGids.contains($0.gid) }
+    }
+
+    private var duplicateAlertBinding: Binding<Bool> {
+        Binding(
+            get: { taskStore.pendingDuplicateDownload != nil },
+            set: {
+                if !$0 {
+                    taskStore.pendingDuplicateDownload = nil
+                }
+            }
+        )
+    }
+
+    private var engineAlertBinding: Binding<Bool> {
+        Binding(
+            get: { taskStore.shouldPresentEngineError && taskStore.lastError != nil },
+            set: {
+                if !$0 {
+                    taskStore.lastError = nil
+                    taskStore.shouldPresentEngineError = false
+                }
+            }
+        )
+    }
 
     var body: some View {
         NavigationSplitView {
-            sidebarView
-                .navigationSplitViewColumnWidth(ideal: 200, max: 260)
+            TaskSidebarView(
+                selection: $selection,
+                tasks: taskStore.tasks,
+                engineStatus: engineStatus,
+                onRestartEngine: restartEngine
+            )
         } detail: {
-            HStack(spacing: 0) {
-                detailView
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if isInspectorPresented {
-                    Divider()
-
-                    TaskDetailSidebarView(
-                        task: selectedDetailTask,
-                        onClose: {
-                            withAnimation(.easeInOut(duration: 0.22)) {
-                                isInspectorPresented = false
-                            }
-                        }
-                    )
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-                }
-            }
+            detailContent
         }
-        .background(VisualEffectView(material: .hudWindow, blendingMode: .behindWindow).ignoresSafeArea())
+        .inspector(isPresented: $isInspectorPresented) {
+            TaskInspectorView(
+                selectedTasks: selectedTasks,
+                onResume: { taskStore.resumeTasks(gids: $0) },
+                onPause: { taskStore.pauseTasks(gids: $0) },
+                onDelete: requestDelete
+            )
+            .inspectorColumnWidth(min: 280, ideal: 320, max: 420)
+        }
         .sheet(isPresented: $isShowingAddTask) {
             AddTaskView()
                 .environmentObject(taskStore)
@@ -47,17 +94,6 @@ struct MainView: View {
         }
         .sheet(isPresented: $isShowingWhatsNew) {
             WhatsNewSheetView()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .maltexShowWhatsNew)) { _ in
-            isShowingWhatsNew = true
-        }
-        .task {
-            // 1.2.2 is a patch fix only; WhatsNew content remains for 1.2.1
-            let whatsNewVersion = "1.2.1"
-            if lastPresentedWhatsNewVersion != whatsNewVersion {
-                lastPresentedWhatsNewVersion = whatsNewVersion
-                isShowingWhatsNew = true
-            }
         }
         .sheet(item: $confirmTask) { snapshotTask in
             TorrentConfirmView(task: snapshotTask) { path, selectedIndices in
@@ -76,25 +112,24 @@ struct MainView: View {
             .environmentObject(taskStore)
             .environmentObject(settings)
         }
-        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-            for provider in providers {
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                    guard let url = url, url.pathExtension.lowercased() == "torrent" else { return }
-                    Task { @MainActor in
-                        taskStore.addTorrent(at: url.path)
-                    }
-                }
+        .onDrop(of: [.fileURL], isTargeted: nil, perform: handleDrop)
+        .task(presentWhatsNewIfNeeded)
+        .onReceive(NotificationCenter.default.publisher(for: .maltexShowWhatsNew)) { _ in
+            isShowingWhatsNew = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .maltexToggleInspector)) { _ in
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isInspectorPresented.toggle()
             }
-            return true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .maltexNewTask)) { _ in
+            isShowingAddTask = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .maltexRefreshTasks)) { _ in
+            taskStore.fetchTasks()
         }
         .onChange(of: taskStore.lastAddedGid) {
-            if let gid = taskStore.lastAddedGid {
-                withAnimation(.spring()) {
-                    pendingRevealGid = gid
-                    revealAddedTaskIfReady(gid: gid)
-                    taskStore.lastAddedGid = nil
-                }
-            }
+            handleLastAddedGidChange()
         }
         .onChange(of: taskStore.tasks) {
             if let gid = pendingRevealGid {
@@ -106,29 +141,29 @@ struct MainView: View {
             checkPendingMagnetConfirm()
         }
         .onChange(of: selection) {
-            withAnimation(.spring()) {
-                selectedTaskGids.removeAll()
-            }
+            selectedTaskGids.removeAll()
         }
-        .onChange(of: selectedTaskGids) {
-            if selectedTaskGids.count == 1 {
-                withAnimation(.easeInOut(duration: 0.22)) {
-                    isInspectorPresented = true
-                }
+        .alert("删除任务", isPresented: $showDeleteConfirm) {
+            Button(role: .destructive) {
+                confirmDelete(deleteFiles: true)
+            } label: {
+                Text("删除任务和文件")
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .maltexToggleInspector)) { _ in
-            withAnimation(.easeInOut(duration: 0.22)) {
-                isInspectorPresented.toggle()
+            Button(String(localized: "仅删除任务")) {
+                confirmDelete(deleteFiles: false)
             }
+            Button(role: .cancel) {
+                pendingDeleteGids = []
+            } label: {
+                Text("取消")
+            }
+        } message: {
+            Text(
+                "将删除 \(pendingDeleteGids.count) 个任务。“删除任务和文件”会一并删除已下载到磁盘的文件，且不可恢复。"
+            )
         }
         .alert("引擎错误", isPresented: engineAlertBinding) {
-            Button("重试") {
-                taskStore.lastError = nil
-                taskStore.shouldPresentEngineError = false
-                EngineManager.shared.restart(settings: settings)
-                taskStore.reconnectToConfiguredRPCAfterEngineRestart()
-            }
+            Button("重试", action: restartEngine)
             Button("取消", role: .cancel) {
                 taskStore.lastError = nil
                 taskStore.shouldPresentEngineError = false
@@ -160,153 +195,72 @@ struct MainView: View {
         }
     }
 
-
-    private var duplicateAlertBinding: Binding<Bool> {
-        Binding(
-            get: { taskStore.pendingDuplicateDownload != nil },
-            set: {
-                if !$0 {
-                    taskStore.pendingDuplicateDownload = nil
-                }
-            }
-        )
-    }
-
-    private var engineAlertBinding: Binding<Bool> {
-        Binding(
-            get: { taskStore.shouldPresentEngineError && taskStore.lastError != nil },
-            set: {
-                if !$0 {
-                    taskStore.lastError = nil
-                    taskStore.shouldPresentEngineError = false
-                }
-            }
-        )
-    }
-
     @ViewBuilder
-    private var sidebarView: some View {
-        List(selection: $selection) {
-            Section("下载状态") {
-                Label("所有任务", systemImage: "tray.2")
-                    .tag("all")
-                Label("正在下载", systemImage: "arrow.down.circle")
-                    .tag("downloading")
-                Label("正在上传", systemImage: "arrow.up.circle")
-                    .tag("uploading")
-                Label("等待下载", systemImage: "clock")
-                    .tag("waiting")
-                Label("已暂停", systemImage: "pause.circle")
-                    .tag("paused")
-                Label("已停止", systemImage: "stop.circle")
-                    .tag("stopped")
-                Label("已完成", systemImage: "checkmark.circle")
-                    .tag("completed")
-            }
+    private var detailContent: some View {
+        if let filter = selection {
+            TaskListView(
+                filter: filter,
+                selection: $selection,
+                selectedTaskGids: $selectedTaskGids,
+                searchText: $searchText,
+                isShowingAddTask: $isShowingAddTask,
+                isInspectorPresented: $isInspectorPresented,
+                onRequestDelete: requestDelete
+            )
+        } else {
+            ContentUnavailableView("请选择一个分类", systemImage: "sidebar.left")
         }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-        .frame(minWidth: 0, maxWidth: .infinity)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 0) {
-                Divider()
+    }
 
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(sidebarStatusColor)
-                        .frame(width: 7, height: 7)
-                    Text(sidebarStatusText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer()
-                    if sidebarStatus == .error {
-                        Button {
-                            taskStore.lastError = nil
-                            taskStore.shouldPresentEngineError = false
-                            EngineManager.shared.restart(settings: settings)
-                            taskStore.reconnectToConfiguredRPCAfterEngineRestart()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .help(Text("重启内核"))
-                    }
+    private func presentWhatsNewIfNeeded() {
+        let whatsNewVersion = "1.2.3"
+        if lastPresentedWhatsNewVersion != whatsNewVersion {
+            lastPresentedWhatsNewVersion = whatsNewVersion
+            isShowingWhatsNew = true
+        }
+    }
+
+    private func restartEngine() {
+        taskStore.lastError = nil
+        taskStore.shouldPresentEngineError = false
+        EngineManager.shared.restart(settings: settings)
+        taskStore.reconnectToConfiguredRPCAfterEngineRestart()
+    }
+
+    private func requestDelete(_ gids: Set<String>) {
+        guard !gids.isEmpty else { return }
+        pendingDeleteGids = gids
+        showDeleteConfirm = true
+    }
+
+    private func confirmDelete(deleteFiles: Bool) {
+        let gids = pendingDeleteGids
+        taskStore.removeTasks(gids: gids, deleteFiles: deleteFiles)
+        selectedTaskGids.subtract(gids)
+        pendingDeleteGids = []
+    }
+
+    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        for provider in providers {
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                guard let url = url, url.pathExtension.lowercased() == "torrent" else { return }
+                Task { @MainActor in
+                    taskStore.addTorrent(at: url.path)
                 }
-                .frame(minWidth: 0, maxWidth: .infinity)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
             }
         }
+        return true
     }
 
-    private enum SidebarEngineStatus {
-        case normal
-        case connecting
-        case error
-    }
-
-    private var sidebarStatus: SidebarEngineStatus {
-        if engine.isRunning && taskStore.isConnected {
-            return .normal
+    private func handleLastAddedGidChange() {
+        if let gid = taskStore.lastAddedGid {
+            pendingRevealGid = gid
+            revealAddedTaskIfReady(gid: gid)
+            taskStore.lastAddedGid = nil
         }
-        if engine.isRunning && taskStore.lastError == nil {
-            return .connecting
-        }
-        return .error
-    }
-
-    private var sidebarStatusColor: Color {
-        switch sidebarStatus {
-        case .normal:
-            return .green
-        case .connecting:
-            return .orange
-        case .error:
-            return .red
-        }
-    }
-
-    private var sidebarStatusText: LocalizedStringKey {
-        switch sidebarStatus {
-        case .normal:
-            return "内核正常"
-        case .connecting:
-            return "正在连接"
-        case .error:
-            return "内核错误"
-        }
-    }
-
-    @ViewBuilder
-    private var detailView: some View {
-        Group {
-            if let selection {
-                TaskListView(
-                    status: selection,
-                    selectedTaskGids: $selectedTaskGids,
-                    isShowingAddTask: $isShowingAddTask,
-                    isInspectorPresented: $isInspectorPresented
-                )
-            } else {
-                ContentUnavailableView("请选择一个分类", systemImage: "sidebar.left")
-            }
-        }
-    }
-
-    private var selectedDetailTask: DownloadTask? {
-        guard selectedTaskGids.count == 1,
-            let gid = selectedTaskGids.first
-        else {
-            return nil
-        }
-        return taskStore.tasks.first(where: { $0.gid == gid })
     }
 
     private func revealAddedTaskIfReady(gid: String) {
-        // 若此任务为正在等待下载元数据的磁力链接元数据任务，等待派生真正下载任务后再处理
         if taskStore.isPendingMagnetMetadata(gid: gid) {
             pendingRevealGid = nil
             return
@@ -315,7 +269,6 @@ struct MainView: View {
         guard let task = taskStore.tasks.first(where: { $0.gid == gid }) else { return }
 
         if task.bittorrent != nil && task.status == .paused {
-            // Wait for metadata/file list so the confirm sheet is usable.
             guard !task.files.isEmpty else { return }
             confirmTask = task
             pendingRevealGid = nil
@@ -332,30 +285,6 @@ struct MainView: View {
             confirmTask = task
             selectedTaskGids = [gid]
             taskStore.pendingMagnetConfirmGid = nil
-        }
-    }
-}
-
-
-
-struct VisualEffectView: NSViewRepresentable {
-    let material: NSVisualEffectView.Material
-    let blendingMode: NSVisualEffectView.BlendingMode
-
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let visualEffectView = NSVisualEffectView()
-        visualEffectView.material = material
-        visualEffectView.blendingMode = blendingMode
-        visualEffectView.state = .active
-        return visualEffectView
-    }
-
-    func updateNSView(_ visualEffectView: NSVisualEffectView, context: Context) {
-        if visualEffectView.material != material {
-            visualEffectView.material = material
-        }
-        if visualEffectView.blendingMode != blendingMode {
-            visualEffectView.blendingMode = blendingMode
         }
     }
 }
