@@ -4,6 +4,8 @@
   <img src="Maltex/Assets.xcassets/AppIcon.appiconset/icon.png" width="128" height="128" alt="Maltex Logo">
   <br>
   <b>A powerful, native download manager for macOS, built with SwiftUI.</b>
+  <br>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
 </p>
 
 Maltex is a native rewrite of the popular [Motrix](https://motrix.app) download manager, designed specifically for the macOS ecosystem. By leveraging the power of SwiftUI and the robustness of the `aria2` engine, Maltex delivers a fast, efficient, and deeply integrated download experience.
