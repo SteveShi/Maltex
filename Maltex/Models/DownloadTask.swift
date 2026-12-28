@@ -12,6 +12,11 @@ struct DownloadTask: Identifiable, Codable, Hashable {
     var numSeeders: Int?
     var connections: Int
     var seeder: Bool
+    var pieceLength: Int64?
+    var numPieces: Int?
+    var bitfield: String?
+    var verifiedLength: Int64?
+    var verifyIntegrityPending: Bool
     var errorCode: String?
     var errorMessage: String?
     var followedBy: [String]?
@@ -118,18 +123,78 @@ struct DownloadTask: Identifiable, Codable, Hashable {
         return result
     }
 
+    var isBitTorrent: Bool {
+        bittorrent != nil || !(infoHash ?? "").isEmpty
+    }
+
+    var protocolBadgeText: String? {
+        if bittorrent != nil {
+            return "BT"
+        }
+        if let hash = infoHash, !hash.isEmpty {
+            return "Magnet"
+        }
+        if let ed2kLink = ed2k?.ed2kLink, !ed2kLink.isEmpty {
+            return "ED2K"
+        }
+        if let first = downloadURLs.first,
+           let scheme = URL(string: first)?.scheme?.lowercased() {
+            switch scheme {
+            case "http", "https":
+                return "HTTP"
+            case "ftp", "ftps", "sftp":
+                return "FTP"
+            default:
+                return nil
+            }
+        }
+        return nil
+    }
+
+    var shareRatio: Double? {
+        if completedLength > 0 {
+            return Double(uploadLength) / Double(completedLength)
+        }
+        if totalLength > 0 && uploadLength > 0 {
+            return Double(uploadLength) / Double(totalLength)
+        }
+        return nil
+    }
+
+    var canEditFileSelection: Bool {
+        bittorrent != nil
+            && files.count > 1
+            && (status == .active || status == .waiting || status == .paused)
+    }
+
+    var trackerTiers: [[String]] {
+        (bittorrent?.announceList ?? []).compactMap { tier in
+            let cleaned = tier
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            return cleaned.isEmpty ? nil : cleaned
+        }
+    }
+
     // Hashable/Equatable based on gid and key progress fields to ensure UI refresh
     static func == (lhs: DownloadTask, rhs: DownloadTask) -> Bool {
         lhs.gid == rhs.gid &&
         lhs.status == rhs.status &&
         lhs.totalLength == rhs.totalLength &&
         lhs.completedLength == rhs.completedLength &&
+        lhs.uploadLength == rhs.uploadLength &&
         lhs.downloadSpeed == rhs.downloadSpeed &&
         lhs.uploadSpeed == rhs.uploadSpeed &&
+        lhs.connections == rhs.connections &&
         lhs.numSeeders == rhs.numSeeders &&
         lhs.seeder == rhs.seeder &&
-        lhs.files.count == rhs.files.count &&
-        lhs.bittorrent?.info?.name == rhs.bittorrent?.info?.name
+        lhs.bitfield == rhs.bitfield &&
+        lhs.verifiedLength == rhs.verifiedLength &&
+        lhs.verifyIntegrityPending == rhs.verifyIntegrityPending &&
+        lhs.files == rhs.files &&
+        lhs.bittorrent?.info?.name == rhs.bittorrent?.info?.name &&
+        lhs.addedDate == rhs.addedDate &&
+        lhs.completedDate == rhs.completedDate
     }
 
     func hash(into hasher: inout Hasher) {
@@ -139,7 +204,8 @@ struct DownloadTask: Identifiable, Codable, Hashable {
     enum CodingKeys: String, CodingKey {
         case gid, status, totalLength, completedLength, uploadLength
         case downloadSpeed, uploadSpeed, infoHash, numSeeders, connections
-        case seeder, errorCode, errorMessage, followedBy, belongsTo, dir, files, bittorrent, ed2k
+        case seeder, pieceLength, numPieces, bitfield, verifiedLength, verifyIntegrityPending
+        case errorCode, errorMessage, followedBy, belongsTo, dir, files, bittorrent, ed2k
     }
 
     init(from decoder: Decoder) throws {
@@ -155,11 +221,25 @@ struct DownloadTask: Identifiable, Codable, Hashable {
             return (try? container.decode(Int64.self, forKey: key)) ?? 0
         }
 
+        func decodeOptionalInt64(_ key: CodingKeys) -> Int64? {
+            if let str = try? container.decode(String.self, forKey: key) {
+                return Int64(str)
+            }
+            return try? container.decode(Int64.self, forKey: key)
+        }
+
         func decodeInt(_ key: CodingKeys) -> Int {
             if let str = try? container.decode(String.self, forKey: key) {
                 return Int(str) ?? 0
             }
             return (try? container.decode(Int.self, forKey: key)) ?? 0
+        }
+
+        func decodeOptionalInt(_ key: CodingKeys) -> Int? {
+            if let str = try? container.decode(String.self, forKey: key) {
+                return Int(str)
+            }
+            return try? container.decode(Int.self, forKey: key)
         }
 
         totalLength = decodeInt64(.totalLength)
@@ -169,13 +249,14 @@ struct DownloadTask: Identifiable, Codable, Hashable {
         uploadSpeed = decodeInt64(.uploadSpeed)
         connections = decodeInt(.connections)
         seeder = Self.decodeBool(from: container, forKey: .seeder)
+        pieceLength = decodeOptionalInt64(.pieceLength)
+        numPieces = decodeOptionalInt(.numPieces)
+        bitfield = try container.decodeIfPresent(String.self, forKey: .bitfield)
+        verifiedLength = decodeOptionalInt64(.verifiedLength)
+        verifyIntegrityPending = Self.decodeBool(from: container, forKey: .verifyIntegrityPending)
 
         infoHash = try container.decodeIfPresent(String.self, forKey: .infoHash)
-        if let seedersStr = try? container.decode(String.self, forKey: .numSeeders) {
-            numSeeders = Int(seedersStr)
-        } else {
-            numSeeders = try? container.decode(Int.self, forKey: .numSeeders)
-        }
+        numSeeders = decodeOptionalInt(.numSeeders)
         errorCode = try container.decodeIfPresent(String.self, forKey: .errorCode)
         errorMessage = try container.decodeIfPresent(String.self, forKey: .errorMessage)
         if let list = try? container.decode([String].self, forKey: .followedBy) {
@@ -233,6 +314,23 @@ struct DownloadFile: Codable, Hashable {
     let completedLength: Int64
     let selected: String
     let uris: [DownloadURI]
+
+    var isSelected: Bool {
+        selected.lowercased() == "true"
+    }
+
+    func relativePath(baseDir: String) -> String {
+        let trimmedBase = baseDir.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let trimmedPath = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        if !trimmedBase.isEmpty && trimmedPath.hasPrefix(trimmedBase + "/") {
+            let suffix = String(trimmedPath.dropFirst(trimmedBase.count + 1))
+            if !suffix.isEmpty {
+                return suffix
+            }
+        }
+        let fallback = (path as NSString).lastPathComponent
+        return fallback.isEmpty ? path : fallback
+    }
 
     enum CodingKeys: String, CodingKey {
         case index, path, length, completedLength, selected, uris

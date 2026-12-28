@@ -1044,4 +1044,70 @@ class TaskStore: ObservableObject {
             }
         )
     }
+
+    // MARK: - Inspector On-Demand RPC
+
+    private func callRPC<T: Codable & Sendable>(
+        method: Aria2Method,
+        params: [AnyEncodable]
+    ) async -> T? {
+        guard EngineManager.shared.isRunning else { return nil }
+        return await withCheckedContinuation { continuation in
+            aria2.call(method: method, params: params)
+                .response { [weak self] response in
+                    Task { @MainActor in
+                        guard let self else {
+                            continuation.resume(returning: nil)
+                            return
+                        }
+                        switch response.result {
+                        case .success(let data):
+                            guard let data,
+                                  let decoded = try? self.decoder.decode(Aria2Response<T>.self, from: data),
+                                  decoded.error == nil
+                            else {
+                                continuation.resume(returning: nil)
+                                return
+                            }
+                            continuation.resume(returning: decoded.result)
+                        case .failure:
+                            continuation.resume(returning: nil)
+                        }
+                    }
+                }
+        }
+    }
+
+    func fetchPeers(gid: String) async -> [PeerInfo] {
+        await callRPC(method: .getPeers, params: [AnyEncodable(gid)]) ?? []
+    }
+
+    func fetchServers(gid: String) async -> [ServerConnectionInfo] {
+        let groups: [FileServerGroup] = await callRPC(
+            method: .getServers,
+            params: [AnyEncodable(gid)]
+        ) ?? []
+        return groups.flatMap(\.servers)
+    }
+
+    func fetchTaskOptions(gid: String) async -> [String: String] {
+        await callRPC(method: .getOption, params: [AnyEncodable(gid)]) ?? [:]
+    }
+
+    func updateSelectedFiles(gid: String, selectedIndices: Set<String>) async -> Bool {
+        let sortedIndices = selectedIndices.compactMap { Int($0) }.sorted()
+        guard !sortedIndices.isEmpty else { return false }
+        let indexString = sortedIndices.map(String.init).joined(separator: ",")
+
+        let success = await withCheckedContinuation { continuation in
+            changeOption(gid: gid, options: ["select-file": indexString]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+
+        if success {
+            fetchTasks()
+        }
+        return success
+    }
 }

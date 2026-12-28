@@ -369,6 +369,90 @@ final class DownloadTaskTests: XCTestCase {
         XCTAssertFalse(DownloadTask.TaskStatus.removed.localizedName.isEmpty)
     }
 
+    func testDecodeExtendedBitTorrentFieldsAndComputedHelpers() throws {
+        let json = """
+        {
+            "gid": "bt_ext_001",
+            "status": "active",
+            "totalLength": "1000000",
+            "completedLength": "500000",
+            "uploadLength": "750000",
+            "downloadSpeed": "12000",
+            "uploadSpeed": "8000",
+            "connections": "12",
+            "numSeeders": "4",
+            "pieceLength": "262144",
+            "numPieces": "8",
+            "bitfield": "f0",
+            "verifiedLength": "262144",
+            "verifyIntegrityPending": "true",
+            "infoHash": "0123456789abcdef0123456789abcdef01234567",
+            "dir": "/Users/test/Downloads",
+            "files": [
+                {
+                    "index": "1",
+                    "path": "/Users/test/Downloads/Show/Season 1/ep01.mkv",
+                    "length": "600000",
+                    "completedLength": "500000",
+                    "selected": "true",
+                    "uris": []
+                },
+                {
+                    "index": "2",
+                    "path": "/Users/test/Downloads/Show/Season 1/ep02.mkv",
+                    "length": "400000",
+                    "completedLength": "0",
+                    "selected": "false",
+                    "uris": []
+                }
+            ],
+            "bittorrent": {
+                "announceList": [
+                    ["udp://tracker.example.com:6969/announce"],
+                    ["https://tracker2.example.com/announce"]
+                ],
+                "mode": "multi",
+                "info": { "name": "Show" }
+            }
+        }
+        """.data(using: .utf8)!
+
+        let task = try JSONDecoder().decode(DownloadTask.self, from: json)
+
+        XCTAssertEqual(task.pieceLength, 262_144)
+        XCTAssertEqual(task.numPieces, 8)
+        XCTAssertEqual(task.bitfield, "f0")
+        XCTAssertEqual(task.verifiedLength, 262_144)
+        XCTAssertTrue(task.verifyIntegrityPending)
+        XCTAssertTrue(task.isBitTorrent)
+        XCTAssertEqual(task.protocolBadgeText, "BT")
+        XCTAssertEqual(task.shareRatio ?? 0, 1.5, accuracy: 0.001)
+        XCTAssertTrue(task.canEditFileSelection)
+        XCTAssertEqual(task.trackerTiers.count, 2)
+        XCTAssertTrue(task.files[0].isSelected)
+        XCTAssertFalse(task.files[1].isSelected)
+        XCTAssertEqual(
+            task.files[0].relativePath(baseDir: "/Users/test/Downloads/"),
+            "Show/Season 1/ep01.mkv"
+        )
+    }
+
+    func testEqualityDetectsUploadConnectionsBitfieldAndFileSelectionChanges() throws {
+        let base = try JSONDecoder().decode(DownloadTask.self, from: makeMinimalTaskJSON(gid: "eq_1"))
+
+        var uploadChanged = base
+        uploadChanged.uploadLength = 4096
+        XCTAssertNotEqual(base, uploadChanged)
+
+        var connChanged = base
+        connChanged.connections = 9
+        XCTAssertNotEqual(base, connChanged)
+
+        var bitfieldChanged = base
+        bitfieldChanged.bitfield = "ff"
+        XCTAssertNotEqual(base, bitfieldChanged)
+    }
+
     // MARK: - Helpers
 
     private func makeMinimalTaskJSON(gid: String, status: String = "active") -> Data {

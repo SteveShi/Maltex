@@ -238,6 +238,23 @@
         }
       }
     },
+    "BT 信息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BitTorrent Info"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BT 信息"
+          }
+        }
+      }
+    },
     "BT 监听端口": {
       "extractionState": "manual",
       "localizations": {
@@ -380,6 +397,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "HTTP/FTP/SFTP"
+          }
+        }
+      }
+    },
+    "Info Hash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info Hash"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info Hash"
           }
         }
       }
@@ -540,6 +574,23 @@
         }
       }
     },
+    "Tracker (%lld)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackers (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracker (%lld)"
+          }
+        }
+      }
+    },
     "Tracker 列表已更新，需要重启引擎才能生效。是否立即重启？": {
       "extractionState": "manual",
       "localizations": {
@@ -685,6 +736,23 @@
         }
       }
     },
+    "上传速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload Speed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传速度"
+          }
+        }
+      }
+    },
     "上次同步: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -714,6 +782,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overall Download Limit"
+          }
+        }
+      }
+    },
+    "下载中、等待中或暂停中的多文件种子均可在检查器内搜索、筛选并动态调整勾选文件，一键应用生效。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search, filter, and adjust selected files for active, waiting, or paused multi-file torrents directly from the Inspector."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载中、等待中或暂停中的多文件种子均可在检查器内搜索、筛选并动态调整勾选文件，一键应用生效。"
           }
         }
       }
@@ -795,6 +880,23 @@
         }
       }
     },
+    "下载来源": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载来源"
+          }
+        }
+      }
+    },
     "下载状态": {
       "extractionState": "manual",
       "localizations": {
@@ -835,6 +937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download Path"
+          }
+        }
+      }
+    },
+    "下载速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Speed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载速度"
           }
         }
       }
@@ -889,6 +1008,23 @@
         }
       }
     },
+    "仅下载中或做种中的 BT 任务可查看实时连接的客户端。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live connected peers are only available while a BitTorrent task is downloading or seeding."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅下载中或做种中的 BT 任务可查看实时连接的客户端。"
+          }
+        }
+      }
+    },
     "仅保存": {
       "extractionState": "manual",
       "localizations": {
@@ -902,6 +1038,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅保存"
+          }
+        }
+      }
+    },
+    "仅保留首个": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep First Only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅保留首个"
           }
         }
       }
@@ -935,6 +1088,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅删除任务"
+          }
+        }
+      }
+    },
+    "仅正在下载的任务可查看活跃服务器连接。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active server connections are only available while downloading."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅正在下载的任务可查看活跃服务器连接。"
           }
         }
       }
@@ -1030,6 +1200,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "任务并发"
+          }
+        }
+      }
+    },
+    "任务未活跃": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task Inactive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务未活跃"
           }
         }
       }
@@ -1209,6 +1396,23 @@
         }
       }
     },
+    "侧边栏直接勾选 BT 文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle BitTorrent Files in Inspector"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧边栏直接勾选 BT 文件"
+          }
+        }
+      }
+    },
     "保存会话间隔": {
       "extractionState": "manual",
       "localizations": {
@@ -1267,6 +1471,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save Magnet metadata as torrent file"
+          }
+        }
+      }
+    },
+    "做种": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seeder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "做种"
           }
         }
       }
@@ -1451,6 +1672,23 @@
         }
       }
     },
+    "全面升级的任务检查器，BT 节点、分块与文件选择一览无余": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgraded Task Inspector with live BitTorrent peers, pieces, and file selection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面升级的任务检查器，BT 节点、分块与文件选择一览无余"
+          }
+        }
+      }
+    },
     "共 %@ 个 Tracker": {
       "localizations": {
         "en": {
@@ -1474,6 +1712,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Trackers"
+          }
+        }
+      }
+    },
+    "共 %lld 个节点 · %lld 个做种": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld peers · %lld seeders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %lld 个节点 · %lld 个做种"
           }
         }
       }
@@ -1692,6 +1947,23 @@
         }
       }
     },
+    "分块信息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieces"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分块信息"
+          }
+        }
+      }
+    },
     "分钟": {
       "extractionState": "manual",
       "localizations": {
@@ -1749,6 +2021,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "创建新下载任务 (⌘N)"
+          }
+        }
+      }
+    },
+    "创建时间": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建时间"
           }
         }
       }
@@ -1874,6 +2163,23 @@
         }
       }
     },
+    "单块 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piece size %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单块 %@"
+          }
+        }
+      }
+    },
     "单实例窗口体验": {
       "extractionState": "manual",
       "localizations": {
@@ -1887,6 +2193,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "单实例窗口体验"
+          }
+        }
+      }
+    },
+    "单文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Single File"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单文件"
           }
         }
       }
@@ -1932,6 +2255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "原生侧边检查器"
+          }
+        }
+      }
+    },
+    "双方均处于阻塞状态，暂未传输数据": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both peers are choking; no data is being transferred."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双方均处于阻塞状态，暂未传输数据"
           }
         }
       }
@@ -2153,6 +2493,23 @@
         }
       }
     },
+    "在概览页新增分块进度热力条、已上传量、分享率、Info Hash、种子元数据以及可折叠的 Tracker 列表。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View a visual piece progress bar, uploaded bytes, share ratio, Info Hash, torrent metadata, and collapsible Trackers right in Overview."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在概览页新增分块进度热力条、已上传量、分享率、Info Hash、种子元数据以及可折叠的 Tracker 列表。"
+          }
+        }
+      }
+    },
     "在线": {
       "extractionState": "manual",
       "localizations": {
@@ -2186,6 +2543,57 @@
         }
       }
     },
+    "复制 Info Hash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Info Hash"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 Info Hash"
+          }
+        }
+      }
+    },
+    "复制 Peer ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Peer ID"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 Peer ID"
+          }
+        }
+      }
+    },
+    "复制 Tracker 地址": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Tracker URL"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 Tracker 地址"
+          }
+        }
+      }
+    },
     "复制下载链接": {
       "localizations": {
         "en": {
@@ -2198,6 +2606,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制下载链接"
+          }
+        }
+      }
+    },
+    "复制全部": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制全部"
           }
         }
       }
@@ -2218,6 +2643,23 @@
         }
       }
     },
+    "复制节点地址": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Peer Address"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制节点地址"
+          }
+        }
+      }
+    },
     "复制链接": {
       "localizations": {
         "en": {
@@ -2234,6 +2676,23 @@
         }
       }
     },
+    "多文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-File"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多文件"
+          }
+        }
+      }
+    },
     "大小": {
       "extractionState": "manual",
       "localizations": {
@@ -2245,6 +2704,57 @@
         }
       }
     },
+    "完成时间": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成时间"
+          }
+        }
+      }
+    },
+    "完整 BT 信息与分块可视化": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete BitTorrent Info & Pieces Bar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整 BT 信息与分块可视化"
+          }
+        }
+      }
+    },
+    "实时客户端与连接监控": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Peers & Server Connections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时客户端与连接监控"
+          }
+        }
+      }
+    },
     "实时速度显示": {
       "extractionState": "manual",
       "localizations": {
@@ -2252,6 +2762,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Real-time Speed Display"
+          }
+        }
+      }
+    },
+    "客户端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "客户端"
           }
         }
       }
@@ -2284,6 +2811,91 @@
         }
       }
     },
+    "尝试调整或清空搜索关键词。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try adjusting or clearing the search filter."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尝试调整或清空搜索关键词。"
+          }
+        }
+      }
+    },
+    "层级 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "层级 %lld"
+          }
+        }
+      }
+    },
+    "展开查看全部 Tracker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All Trackers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开查看全部 Tracker"
+          }
+        }
+      }
+    },
+    "已上传": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploaded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已上传"
+          }
+        }
+      }
+    },
+    "已修改文件选择": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File selection changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已修改文件选择"
+          }
+        }
+      }
+    },
     "已停止": {
       "extractionState": "manual",
       "localizations": {
@@ -2295,6 +2907,23 @@
         }
       }
     },
+    "已复制": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制"
+          }
+        }
+      }
+    },
     "已完成": {
       "extractionState": "manual",
       "localizations": {
@@ -2302,6 +2931,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completed"
+          }
+        }
+      }
+    },
+    "已完成 %lld / %lld 块": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld pieces complete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成 %lld / %lld 块"
           }
         }
       }
@@ -2324,6 +2970,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Removed"
+          }
+        }
+      }
+    },
+    "已跳过": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过"
+          }
+        }
+      }
+    },
+    "已选 %lld / %lld · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected %lld / %lld · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %lld / %lld · %@"
           }
         }
       }
@@ -2373,6 +3053,23 @@
         }
       }
     },
+    "应用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用"
+          }
+        }
+      }
+    },
     "应用 Aria2 设置": {
       "extractionState": "manual",
       "localizations": {
@@ -2403,6 +3100,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "应用并重启内核"
+          }
+        }
+      }
+    },
+    "应用文件选择失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to apply file selection. Please try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用文件选择失败，请稍后重试"
           }
         }
       }
@@ -2575,6 +3289,23 @@
         }
       }
     },
+    "当前没有已建立的服务器数据连接。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no active server data connections right now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有已建立的服务器数据连接。"
+          }
+        }
+      }
+    },
     "当引擎遇到异常中断或连接错误时，支持直接在状态栏一键重启引擎与重连。": {
       "extractionState": "manual",
       "localizations": {
@@ -2692,6 +3423,23 @@
         }
       }
     },
+    "拥有进度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拥有进度"
+          }
+        }
+      }
+    },
     "按需开关的系统检查器": {
       "extractionState": "manual",
       "localizations": {
@@ -2767,6 +3515,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索任务"
+          }
+        }
+      }
+    },
+    "搜索文件名": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索文件名"
+          }
+        }
+      }
+    },
+    "收起列表": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Trackers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起列表"
+          }
+        }
+      }
+    },
+    "文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
           }
         }
       }
@@ -2867,6 +3666,23 @@
         }
       }
     },
+    "新增 BT 已连接客户端列表，自动识别常见客户端与版本，实时查看地址、做种/阻塞状态、拥有进度与上下行速率。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect connected BitTorrent peers with automatic client and version detection, endpoints, seeder/choke status, progress, and live speeds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 BT 已连接客户端列表，自动识别常见客户端与版本，实时查看地址、做种/阻塞状态、拥有进度与上下行速率。"
+          }
+        }
+      }
+    },
     "新增工具栏搜索、侧栏分类计数、任务行悬浮快捷操作（含访达定位）以及底部实时上下行速率汇总。": {
       "extractionState": "manual",
       "localizations": {
@@ -2902,6 +3718,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "New Task"
+          }
+        }
+      }
+    },
+    "无 Tracker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Trackers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无 Tracker"
+          }
+        }
+      }
+    },
+    "无 Tracker，当前仅通过 DHT / PEX 发现节点": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trackers; peers are discovered via DHT / PEX."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无 Tracker，当前仅通过 DHT / PEX 发现节点"
+          }
+        }
+      }
+    },
+    "无匹配文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无匹配文件"
           }
         }
       }
@@ -3186,6 +4053,40 @@
         }
       }
     },
+    "暂无已连接客户端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Connected Peers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无已连接客户端"
+          }
+        }
+      }
+    },
+    "暂无文件信息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No File Information"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无文件信息"
+          }
+        }
+      }
+    },
     "暂无正在上传的任务": {
       "extractionState": "manual",
       "localizations": {
@@ -3216,6 +4117,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无正在下载的任务"
+          }
+        }
+      }
+    },
+    "暂无活跃连接": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Active Connections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无活跃连接"
           }
         }
       }
@@ -3433,6 +4351,23 @@
         }
       }
     },
+    "未知客户端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown Client"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知客户端"
+          }
+        }
+      }
+    },
     "未知文件": {
       "extractionState": "manual",
       "localizations": {
@@ -3507,6 +4442,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "校验证书"
+          }
+        }
+      }
+    },
+    "校验进度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校验进度"
           }
         }
       }
@@ -3596,6 +4548,23 @@
         }
       }
     },
+    "欢迎使用 Maltex 1.2.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.4"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.4"
+          }
+        }
+      }
+    },
     "正在上传": {
       "extractionState": "manual",
       "localizations": {
@@ -3614,6 +4583,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloading"
+          }
+        }
+      }
+    },
+    "正在等待 Tracker、DHT 或 PEX 发现可用节点。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Tracker, DHT, or PEX to discover peers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 Tracker、DHT 或 PEX 发现可用节点。"
+          }
+        }
+      }
+    },
+    "正在等待任务元数据解析完成。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for task metadata to be resolved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待任务元数据解析完成。"
+          }
+        }
+      }
+    },
+    "正在获取已连接客户端…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading connected peers…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在获取已连接客户端…"
+          }
+        }
+      }
+    },
+    "正在获取连接信息…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading connections…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在获取连接信息…"
           }
         }
       }
@@ -3681,6 +4718,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "每行输入一个 aria2c 参数，例如 --summary-interval=0"
+          }
+        }
+      }
+    },
+    "活跃服务器 (%lld)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Servers (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃服务器 (%lld)"
           }
         }
       }
@@ -3960,6 +5014,57 @@
         }
       }
     },
+    "种子内置": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embedded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种子内置"
+          }
+        }
+      }
+    },
+    "种子备注": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种子备注"
+          }
+        }
+      }
+    },
+    "种子模式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torrent Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种子模式"
+          }
+        }
+      }
+    },
     "秒": {
       "extractionState": "manual",
       "localizations": {
@@ -3995,6 +5100,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Later"
+          }
+        }
+      }
+    },
+    "空闲": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空闲"
           }
         }
       }
@@ -4382,6 +5504,23 @@
         }
       }
     },
+    "运行期追加": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runtime Added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行期追加"
+          }
+        }
+      }
+    },
     "运行状态": {
       "extractionState": "manual",
       "localizations": {
@@ -4395,6 +5534,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "运行状态"
+          }
+        }
+      }
+    },
+    "还原": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原"
           }
         }
       }
@@ -4462,6 +5618,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "远程种子元数据"
+          }
+        }
+      }
+    },
+    "连接": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
           }
         }
       }
@@ -4758,6 +5931,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Error Reason"
+          }
+        }
+      }
+    },
+    "阻塞": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阻塞"
           }
         }
       }

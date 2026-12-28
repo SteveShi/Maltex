@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.4] - 2026-12-29
+
+### Added
+- Redesigned the Task Inspector with a pinned summary header and three native segmented tabs (`Overview`, `Peers`/`Connections`, and `Files`).
+- Added a live BitTorrent Peers list (`aria2.getPeers`) with client name and version detection (`PeerIDParser`), IPv4/IPv6 endpoint display, seeder/choke badges, peer progress bar, live transfer speeds, and sorting.
+- Added an active server connections view (`aria2.getServers`) for HTTP/FTP downloads.
+- Added complete BitTorrent metadata in Overview: piece progress heatmap bar (`bitfield`, `pieceLength`, `numPieces`), uploaded bytes, share ratio, verification progress, completion time, Info Hash with one-click copy, torrent mode, creation date, comment, and a collapsible Trackers card merging embedded and runtime trackers.
+- Added runtime BitTorrent file selection directly inside the Inspector Files tab (with search filtering, skipped indicators, draft Revert/Apply bar, and relative subfolder paths).
+
+### Improved
+- Updated the pre-download Torrent Confirmation sheet to display live selected file counts, total selected size, and clean relative subfolder paths.
+- Added combined progress bar and total uploaded bytes to the multi-selection Inspector summary, and widened the Inspector column range (`300–480pt`) for comfortable telemetry legibility.
+
+### Fixed
+- Fixed `DownloadTask` equality diffing missing updates to uploaded bytes, connection count, bitfield progress, verification progress, and individual file selection states.
+
+---
+
+### Chinese
+### 新增
+- 重构右侧任务检查器，采用顶部固定摘要与三段式原生标签布局（`概览` / `客户端(或连接)` / `文件`）。
+- 新增 BT 实时已连接客户端列表（`aria2.getPeers`），自动解析常见客户端与版本，展示 IPv4/IPv6 地址、做种与阻塞状态、拥有进度条、实时上下行速率并支持多维度排序。
+- 为 HTTP / FTP 直链下载任务新增活跃服务器连接视图（`aria2.getServers`）。
+- 补全概览页 BT 基础信息：新增分块进度可视化条（`bitfield`、`pieceLength`、`numPieces`）、已上传量、分享率、哈希校验进度、完成时间、Info Hash 一键复制、种子模式、创建时间、备注以及合并种子内置与运行期追加地址的折叠 Tracker 卡片。
+- 检查器「文件」标签支持对多文件 BT 任务直接勾选/取消文件（含文件搜索、已跳过标记、相对子路径以及「还原 / 应用」草稿确认栏）。
+
+### 优化
+- 优化下载前种子确认弹窗，同步展示实时已选文件数、已选总大小与精简的相对子路径。
+- 多选任务检查器补充合并进度条与总已上传量，并适度放宽检查器栏宽范围（`300–480pt`）以提升信息可读性。
+
+### 修复
+- 修复 `DownloadTask` 相等性比较遗漏已上传量、连接数、分块位图、校验进度与单文件勾选状态，导致界面可能延迟刷新的问题。
+
+---
+
 ## [1.2.3] - 2026-12-05
 
 ### Added

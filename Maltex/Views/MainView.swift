@@ -83,9 +83,15 @@ struct MainView: View {
                 selectedTasks: selectedTasks,
                 onResume: { taskStore.resumeTasks(gids: $0) },
                 onPause: { taskStore.pauseTasks(gids: $0) },
-                onDelete: requestDelete
+                onDelete: requestDelete,
+                onFetchPeers: { await taskStore.fetchPeers(gid: $0) },
+                onFetchServers: { await taskStore.fetchServers(gid: $0) },
+                onFetchOptions: { await taskStore.fetchTaskOptions(gid: $0) },
+                onUpdateSelectedFiles: { gid, indices in
+                    await taskStore.updateSelectedFiles(gid: gid, selectedIndices: indices)
+                }
             )
-            .inspectorColumnWidth(min: 280, ideal: 320, max: 420)
+            .inspectorColumnWidth(min: 300, ideal: 360, max: 480)
         }
         .sheet(isPresented: $isShowingAddTask) {
             AddTaskView()
@@ -213,7 +219,7 @@ struct MainView: View {
     }
 
     private func presentWhatsNewIfNeeded() {
-        let whatsNewVersion = "1.2.3"
+        let whatsNewVersion = "1.2.4"
         if lastPresentedWhatsNewVersion != whatsNewVersion {
             lastPresentedWhatsNewVersion = whatsNewVersion
             isShowingWhatsNew = true

@@ -22,7 +22,16 @@ struct TorrentConfirmView: View {
 
     // Sort files by path for better display order
     private var sortedFiles: [DownloadFile] {
-        task.files.sorted { $0.path < $1.path }
+        task.files.sorted {
+            $0.relativePath(baseDir: task.dir)
+                .localizedStandardCompare($1.relativePath(baseDir: task.dir)) == .orderedAscending
+        }
+    }
+
+    private var selectedTotalBytes: Int64 {
+        task.files
+            .filter { selectedFileIndices.contains($0.index) }
+            .reduce(0) { $0 + $1.length }
     }
 
     var body: some View {
@@ -88,11 +97,16 @@ struct TorrentConfirmView: View {
 
                     // Files List Header
                     let filesTitle = String(
-                        format: String(localized: "文件列表 (%@)"), "\(task.files.count)")
+                        format: String(localized: "已选 %lld / %lld · %@"),
+                        Int64(selectedFileIndices.count),
+                        Int64(task.files.count),
+                        ByteCountFormatterUtil.string(fromByteCount: selectedTotalBytes)
+                    )
                     HStack {
                         Text(filesTitle)
                             .font(.subheadline)
                             .foregroundColor(.secondary)
+                            .monospacedDigit()
 
                         Spacer()
 
@@ -115,7 +129,11 @@ struct TorrentConfirmView: View {
                     .padding(.horizontal)
 
                     // Files List
-                    FileListView(files: sortedFiles, selectedFileIndices: $selectedFileIndices)
+                    FileListView(
+                        files: sortedFiles,
+                        baseDir: task.dir,
+                        selectedFileIndices: $selectedFileIndices
+                    )
                 }
                 .padding(.vertical)
             }
@@ -163,12 +181,17 @@ struct TorrentConfirmView: View {
 
 struct FileListView: View {
     let files: [DownloadFile]
+    let baseDir: String
     @Binding var selectedFileIndices: Set<String>
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(files, id: \.index) { file in
-                FileRowView(file: file, selectedFileIndices: $selectedFileIndices)
+                FileRowView(
+                    file: file,
+                    baseDir: baseDir,
+                    selectedFileIndices: $selectedFileIndices
+                )
                 if file.index != files.last?.index {
                     Divider().padding(.leading, 40)
                 }
@@ -182,7 +205,14 @@ struct FileListView: View {
 
 struct FileRowView: View {
     let file: DownloadFile
+    let baseDir: String
     @Binding var selectedFileIndices: Set<String>
+
+    private var subfolderHint: String? {
+        let rel = file.relativePath(baseDir: baseDir)
+        let dirPart = (rel as NSString).deletingLastPathComponent
+        return dirPart.isEmpty ? nil : dirPart
+    }
 
     var body: some View {
         HStack {
@@ -205,12 +235,11 @@ struct FileRowView: View {
                 .foregroundColor(.secondary)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(file.path.components(separatedBy: "/").last ?? file.path)
+                Text(file.fileName)
                     .font(.system(size: 13))
                     .lineLimit(1)
-                // Show directory hint if in subdirectory
-                if file.path.contains("/") {
-                    Text(file.path)
+                if let subfolderHint {
+                    Text(subfolderHint)
                         .font(.caption2)
                         .foregroundColor(.secondary.opacity(0.6))
                         .lineLimit(1)
