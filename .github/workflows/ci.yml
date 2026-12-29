@@ -8,10 +8,27 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner label'
+        type: choice
+        default: 'macos-26-intel'
+        options:
+          - macos-26-intel
+          - xcode-27
+          - macos-26
+          - macos-15
+          - macos-15-intel
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: Invariants, Build & Test
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
