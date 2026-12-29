@@ -200,7 +200,7 @@ struct InspectorFilesTab: View {
                     applyError = nil
                     syncDraftFromTask(force: true)
                 }
-                .buttonStyle(.bordered)
+                .maltexGlassButtonStyle(prominent: false)
                 .controlSize(.small)
                 .disabled(isApplyingSelection)
 
@@ -214,7 +214,7 @@ struct InspectorFilesTab: View {
                         Text("应用")
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .maltexGlassButtonStyle(prominent: true)
                 .controlSize(.small)
                 .disabled(draftSelectedIndices.isEmpty || isApplyingSelection)
             }
@@ -226,14 +226,7 @@ struct InspectorFilesTab: View {
             }
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.accentColor.opacity(0.08))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.accentColor.opacity(0.28), lineWidth: 0.5)
-        )
+        .modifier(PendingSelectionBarSurface())
     }
 
     private func toggleSelection(for index: String) {
@@ -359,5 +352,27 @@ private struct InspectorFileRow: View {
             }
         }
         .opacity(isSelected ? 1.0 : 0.72)
+    }
+}
+
+/// macOS 26 用玻璃材质承接“待应用修改”浮层；旧系统保留静态填充描边。
+private struct PendingSelectionBarSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffect(
+                .regular.tint(.accentColor.opacity(0.12)),
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
+        } else {
+            content
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.08))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.28), lineWidth: 0.5)
+                )
+        }
     }
 }

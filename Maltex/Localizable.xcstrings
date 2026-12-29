@@ -992,6 +992,40 @@
         }
       }
     },
+    "主窗口工具栏按功能语义分组为独立 Liquid Glass 胶囊，检查器、菜单栏与弹窗操作按钮全面采用原生玻璃按钮样式。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main toolbar actions are grouped into distinct Liquid Glass clusters, with native glass buttons across the Inspector, Menu Bar, and sheets."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主窗口工具栏按功能语义分组为独立 Liquid Glass 胶囊，检查器、菜单栏与弹窗操作按钮全面采用原生玻璃按钮样式。"
+          }
+        }
+      }
+    },
+    "主窗口底部状态栏与侧边栏引擎状态升级为悬浮 Liquid Glass 胶囊，列表与滚动区域新增柔和边缘过渡。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The status bar and sidebar engine indicator become floating Liquid Glass capsules on macOS 26+, paired with soft scroll edge effects."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主窗口底部状态栏与侧边栏引擎状态升级为悬浮 Liquid Glass 胶囊，列表与滚动区域新增柔和边缘过渡。"
+          }
+        }
+      }
+    },
     "仅 aria2-next 生效（--detach-share-only），适用于 BT 与 ED2K": {
       "localizations": {
         "en": {
@@ -1689,6 +1723,23 @@
         }
       }
     },
+    "全面接入 macOS 26 原生 Liquid Glass 液态玻璃体验": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native macOS 26 Liquid Glass experience across the app"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面接入 macOS 26 原生 Liquid Glass 液态玻璃体验"
+          }
+        }
+      }
+    },
     "共 %@ 个 Tracker": {
       "localizations": {
         "en": {
@@ -2259,6 +2310,40 @@
         }
       }
     },
+    "原生液态玻璃工具栏与控件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native Liquid Glass Toolbar & Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生液态玻璃工具栏与控件"
+          }
+        }
+      }
+    },
+    "原生窗口材质与向下兼容": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native Window Surfaces & Compatibility"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生窗口材质与向下兼容"
+          }
+        }
+      }
+    },
     "双方均处于阻塞状态，暂未传输数据": {
       "extractionState": "manual",
       "localizations": {
@@ -2455,6 +2540,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Finder 中显示"
+          }
+        }
+      }
+    },
+    "在 macOS 26 上移除旧版 HUD 透底覆盖以呈现原生设置与弹窗材质，同时完整保留 macOS 14–15 兼容体验。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes legacy HUD backdrops on macOS 26+ so Settings and sheets use native system materials while preserving macOS 14–15 compatibility."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 macOS 26 上移除旧版 HUD 透底覆盖以呈现原生设置与弹窗材质，同时完整保留 macOS 14–15 兼容体验。"
           }
         }
       }
@@ -3358,6 +3460,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total Size: %@"
+          }
+        }
+      }
+    },
+    "悬浮状态胶囊与边缘过渡": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floating Status Capsules & Edge Effects"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬浮状态胶囊与边缘过渡"
           }
         }
       }
@@ -4561,6 +4680,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "欢迎使用 Maltex 1.2.4"
+          }
+        }
+      }
+    },
+    "欢迎使用 Maltex 1.2.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.5"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.5"
           }
         }
       }

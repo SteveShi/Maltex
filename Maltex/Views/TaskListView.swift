@@ -62,6 +62,7 @@ struct TaskListView: View {
             }
         }
         .listStyle(.inset)
+        .maltexSoftScrollEdgeEffect(for: [.top, .bottom])
         .overlay {
             if filteredTasks.isEmpty {
                 emptyStateView
@@ -84,61 +85,27 @@ struct TaskListView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(action: openNewTask) {
-                    Label(String(localized: "新建任务"), systemImage: "plus")
-                }
-                .help(String(localized: "创建新下载任务 (⌘N)"))
+                newTaskToolbarButton
+            }
 
-                Button(action: resumeSelected) {
-                    Label(String(localized: "开始"), systemImage: "play.fill")
-                }
-                .disabled(!canResumeSelected)
-                .help(String(localized: "开始选中任务"))
+            // macOS 26 起用固定 ToolbarSpacer 切成独立原生 Glass 胶囊簇；旧系统保持连续按钮行。
+            if #available(macOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+            }
 
-                Button(action: pauseSelected) {
-                    Label(String(localized: "暂停"), systemImage: "pause.fill")
-                }
-                .disabled(!canPauseSelected)
-                .help(String(localized: "暂停选中任务"))
+            ToolbarItemGroup(placement: .primaryAction) {
+                resumeToolbarButton
+                pauseToolbarButton
+                deleteToolbarButton
+                moreActionsToolbarMenu
+            }
 
-                Button(action: deleteSelected) {
-                    Label(String(localized: "删除"), systemImage: "trash")
-                }
-                .disabled(selectedTaskGids.isEmpty)
-                .help(String(localized: "删除选中任务"))
+            if #available(macOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+            }
 
-                Menu {
-                    Button(action: stopSelected) {
-                        Label(String(localized: "停止"), systemImage: "stop.fill")
-                    }
-                    .disabled(!canStopSelected)
-
-                    Divider()
-
-                    Button(action: toggleSelectAll) {
-                        Label(
-                            isAllSelected
-                                ? String(localized: "取消全选")
-                                : String(localized: "全选"),
-                            systemImage: isAllSelected
-                                ? "checkmark.square.fill"
-                                : "checkmark.square"
-                        )
-                    }
-                    .disabled(filteredTasks.isEmpty)
-
-                    Button(action: refreshTasks) {
-                        Label(String(localized: "刷新列表"), systemImage: "arrow.clockwise")
-                    }
-                } label: {
-                    Label(String(localized: "更多操作"), systemImage: "ellipsis.circle")
-                }
-                .help(String(localized: "更多操作"))
-
-                Button(action: toggleInspector) {
-                    Label(String(localized: "任务详情"), systemImage: "sidebar.right")
-                }
-                .help(String(localized: "显示或隐藏任务详情 (⌘I)"))
+            ToolbarItemGroup(placement: .primaryAction) {
+                inspectorToolbarButton
             }
         }
         .onChange(of: visibleGids) { _, newVisibleGids in
@@ -147,6 +114,75 @@ struct TaskListView: View {
                 selectedTaskGids.subtract(orphaned)
             }
         }
+    }
+
+    private var newTaskToolbarButton: some View {
+        Button(action: openNewTask) {
+            Label(String(localized: "新建任务"), systemImage: "plus")
+        }
+        .help(String(localized: "创建新下载任务 (⌘N)"))
+    }
+
+    private var resumeToolbarButton: some View {
+        Button(action: resumeSelected) {
+            Label(String(localized: "开始"), systemImage: "play.fill")
+        }
+        .disabled(!canResumeSelected)
+        .help(String(localized: "开始选中任务"))
+    }
+
+    private var pauseToolbarButton: some View {
+        Button(action: pauseSelected) {
+            Label(String(localized: "暂停"), systemImage: "pause.fill")
+        }
+        .disabled(!canPauseSelected)
+        .help(String(localized: "暂停选中任务"))
+    }
+
+    private var deleteToolbarButton: some View {
+        Button(action: deleteSelected) {
+            Label(String(localized: "删除"), systemImage: "trash")
+        }
+        .disabled(selectedTaskGids.isEmpty)
+        .help(String(localized: "删除选中任务"))
+    }
+
+    private var moreActionsToolbarMenu: some View {
+        Menu {
+            Button(action: stopSelected) {
+                Label(String(localized: "停止"), systemImage: "stop.fill")
+            }
+            .disabled(!canStopSelected)
+
+            Divider()
+
+            Button(action: toggleSelectAll) {
+                Label(selectAllTitle, systemImage: selectAllIcon)
+            }
+            .disabled(filteredTasks.isEmpty)
+
+            Button(action: refreshTasks) {
+                Label(String(localized: "刷新列表"), systemImage: "arrow.clockwise")
+            }
+        } label: {
+            Label(String(localized: "更多操作"), systemImage: "ellipsis.circle")
+        }
+        .help(String(localized: "更多操作"))
+    }
+
+    private var selectAllTitle: String {
+        isAllSelected ? String(localized: "取消全选") : String(localized: "全选")
+    }
+
+    private var selectAllIcon: String {
+        isAllSelected ? "checkmark.square.fill" : "checkmark.square"
+    }
+
+    private var inspectorToolbarButton: some View {
+        Button(action: toggleInspector) {
+            Label(String(localized: "任务详情"), systemImage: "sidebar.right")
+        }
+        .help(String(localized: "显示或隐藏任务详情 (⌘I)"))
     }
 
     @ViewBuilder
@@ -166,13 +202,13 @@ struct TaskListView: View {
                     ) {
                         selection = .all
                     }
-                    .buttonStyle(.borderedProminent)
+                    .maltexGlassButtonStyle(prominent: true)
                 }
 
                 Button("清除搜索") {
                     searchText = ""
                 }
-                .buttonStyle(.bordered)
+                .maltexGlassButtonStyle(prominent: false)
             }
         } else {
             ContentUnavailableView {
@@ -184,7 +220,7 @@ struct TaskListView: View {
                     Button(action: openNewTask) {
                         Label("新建任务", systemImage: "plus")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .maltexGlassButtonStyle(prominent: true)
                 }
             }
         }

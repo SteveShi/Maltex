@@ -144,6 +144,7 @@ private struct SingleTaskInspectorContent: View {
                 }
                 .padding(16)
             }
+            .maltexSoftScrollEdgeEffect(for: .top)
         }
         .onChange(of: task.gid) {
             peers = []
@@ -265,6 +266,12 @@ private struct SingleTaskInspectorContent: View {
     }
 
     private var actionStrip: some View {
+        GlassGroupContainer(spacing: 8) {
+            actionStripButtons
+        }
+    }
+
+    private var actionStripButtons: some View {
         HStack(spacing: 8) {
             if !task.isDownloadComplete {
                 Button(action: task.status == .active ? onPause : onResume) {
@@ -277,7 +284,7 @@ private struct SingleTaskInspectorContent: View {
                     .labelStyle(.titleAndIcon)
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .maltexGlassButtonStyle(prominent: false)
                 .controlSize(.small)
             }
 
@@ -289,7 +296,7 @@ private struct SingleTaskInspectorContent: View {
                         .labelStyle(.titleAndIcon)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .maltexGlassButtonStyle(prominent: false)
                 .controlSize(.small)
                 .help(String(localized: "在 Finder 中显示"))
             }
@@ -307,7 +314,7 @@ private struct SingleTaskInspectorContent: View {
                     .labelStyle(.titleAndIcon)
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .maltexGlassButtonStyle(prominent: false)
                 .controlSize(.small)
             }
         }
@@ -882,42 +889,45 @@ private struct MultiTaskInspectorContent: View {
                     }
                 }
 
-                VStack(spacing: 8) {
-                    HStack(spacing: 8) {
-                        Button {
-                            onResume(gids)
+                GlassGroupContainer(spacing: 8) {
+                    VStack(spacing: 8) {
+                        HStack(spacing: 8) {
+                            Button {
+                                onResume(gids)
+                            } label: {
+                                Label(String(localized: "全部开始"), systemImage: "play.fill")
+                                    .labelStyle(.titleAndIcon)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .maltexGlassButtonStyle(prominent: false)
+                            .disabled(!canResumeAny)
+
+                            Button {
+                                onPause(gids)
+                            } label: {
+                                Label(String(localized: "全部暂停"), systemImage: "pause.fill")
+                                    .labelStyle(.titleAndIcon)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .maltexGlassButtonStyle(prominent: false)
+                            .disabled(!canPauseAny)
+                        }
+
+                        Button(role: .destructive) {
+                            onDelete(gids)
                         } label: {
-                            Label(String(localized: "全部开始"), systemImage: "play.fill")
+                            Label(String(localized: "删除选中任务"), systemImage: "trash")
                                 .labelStyle(.titleAndIcon)
+                                .foregroundStyle(.red)
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .disabled(!canResumeAny)
-
-                        Button {
-                            onPause(gids)
-                        } label: {
-                            Label(String(localized: "全部暂停"), systemImage: "pause.fill")
-                                .labelStyle(.titleAndIcon)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(!canPauseAny)
+                        .maltexGlassButtonStyle(prominent: false)
                     }
-
-                    Button(role: .destructive) {
-                        onDelete(gids)
-                    } label: {
-                        Label(String(localized: "删除选中任务"), systemImage: "trash")
-                            .labelStyle(.titleAndIcon)
-                            .foregroundStyle(.red)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
                 }
             }
             .padding(16)
         }
+        .maltexSoftScrollEdgeEffect(for: .top)
     }
 }
 

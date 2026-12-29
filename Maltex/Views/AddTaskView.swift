@@ -121,29 +121,32 @@ struct AddTaskView: View {
                     Button("选择...") {
                         selectDownloadFolder()
                     }
-                    .buttonStyle(.bordered)
+                    .maltexGlassButtonStyle(prominent: false)
                 }
             }
 
-            HStack {
-                Button("取消") {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
+            GlassGroupContainer(spacing: 8) {
+                HStack {
+                    Button("取消") {
+                        dismiss()
+                    }
+                    .maltexGlassButtonStyle(prominent: false)
+                    .keyboardShortcut(.cancelAction)
 
-                Spacer()
+                    Spacer()
 
-                Button("立即下载") {
-                    submitTasks()
+                    Button("立即下载") {
+                        submitTasks()
+                    }
+                    .maltexGlassButtonStyle(prominent: true)
+                    .disabled(
+                        urls.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            && selectedTorrentPath == nil
+                    )
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(
-                    urls.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        && selectedTorrentPath == nil
-                )
-                .keyboardShortcut(.defaultAction)
+                .padding(.top, 8)
             }
-            .padding(.top, 8)
         }
         .padding()
         .frame(width: 480)

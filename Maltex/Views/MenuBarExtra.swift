@@ -63,8 +63,10 @@ private struct MenuBarView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Color.secondary.opacity(0.12))
-                    .cornerRadius(10)
+                    .maltexGlassCapsule(
+                        tint: .green.opacity(0.18),
+                        fallbackFill: Color.secondary.opacity(0.12)
+                    )
                 } else {
                     Text(String(format: String(localized: "%d 个活跃任务"), activeTasks.count))
                         .font(.caption)
@@ -107,33 +109,64 @@ private struct MenuBarView: View {
             Divider()
 
             // 底部操作栏
-            HStack {
-                Button {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: "main")
-                } label: {
-                    Label(LocalizedStringKey("显示主窗口"), systemImage: "macwindow")
-                        .font(.system(size: 12, weight: .medium))
+            footerActions
+        }
+        .frame(width: 340)
+    }
+
+    @ViewBuilder
+    private var footerActions: some View {
+        if #available(macOS 26.0, *) {
+            GlassGroupContainer(spacing: 8) {
+                HStack {
+                    showMainWindowButton
+                        .maltexGlassButtonStyle(prominent: false)
+                        .controlSize(.small)
+
+                    Spacer()
+
+                    quitButton
+                        .maltexGlassButtonStyle(prominent: false)
+                        .controlSize(.small)
                 }
-                .buttonStyle(.plain)
-                .foregroundColor(.primary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        } else {
+            HStack {
+                showMainWindowButton
+                    .buttonStyle(.plain)
+                    .foregroundColor(.primary)
 
                 Spacer()
 
-                Button {
-                    NSApp.terminate(nil)
-                } label: {
-                    Label(LocalizedStringKey("退出"), systemImage: "power")
-                        .font(.system(size: 12, weight: .medium))
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(.secondary)
+                quitButton
+                    .buttonStyle(.plain)
+                    .foregroundColor(.secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(Color.primary.opacity(0.02))
         }
-        .frame(width: 340)
+    }
+
+    private var showMainWindowButton: some View {
+        Button {
+            NSApp.activate(ignoringOtherApps: true)
+            openWindow(id: "main")
+        } label: {
+            Label(LocalizedStringKey("显示主窗口"), systemImage: "macwindow")
+                .font(.system(size: 12, weight: .medium))
+        }
+    }
+
+    private var quitButton: some View {
+        Button {
+            NSApp.terminate(nil)
+        } label: {
+            Label(LocalizedStringKey("退出"), systemImage: "power")
+                .font(.system(size: 12, weight: .medium))
+        }
     }
 }
 

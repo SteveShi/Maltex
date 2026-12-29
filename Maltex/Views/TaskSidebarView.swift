@@ -23,6 +23,7 @@ struct TaskSidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .maltexSoftScrollEdgeEffect(for: [.top, .bottom])
         .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             SidebarEngineStatusFooter(
@@ -70,13 +71,19 @@ private struct SidebarEngineStatusFooter: View {
     let onRestart: () -> Void
 
     var body: some View {
+        if #available(macOS 26.0, *) {
+            floatingGlassCapsule
+        } else {
+            legacyFooter
+        }
+    }
+
+    private var legacyFooter: some View {
         VStack(spacing: 0) {
             Divider()
 
             HStack(spacing: 7) {
-                Circle()
-                    .fill(status.color)
-                    .frame(width: 7, height: 7)
+                statusIndicator
 
                 Text(status.localizedText)
                     .font(.caption)
@@ -86,18 +93,63 @@ private struct SidebarEngineStatusFooter: View {
                 Spacer(minLength: 4)
 
                 if status == .error {
-                    Button(action: onRestart) {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .help(Text("重启内核"))
+                    restartButton
+                        .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 28)
         }
+    }
+
+    private var statusIndicator: some View {
+        Circle()
+            .fill(status.color)
+            .frame(width: 7, height: 7)
+    }
+
+    private var restartButton: some View {
+        Button(action: onRestart) {
+            Image(systemName: "arrow.clockwise")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+        .help(Text("重启内核"))
+    }
+
+    @available(macOS 26.0, *)
+    private var floatingGlassCapsule: some View {
+        let statusGlass: Glass = status == .error
+            ? .regular.tint(.red.opacity(0.18))
+            : .regular
+
+        return GlassGroupContainer(spacing: 6) {
+            HStack(spacing: 6) {
+                HStack(spacing: 7) {
+                    statusIndicator
+
+                    Text(status.localizedText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+
+                    Spacer(minLength: 4)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .glassEffect(statusGlass, in: .capsule)
+
+                if status == .error {
+                    restartButton
+                        .padding(6)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 10)
+        .padding(.top, 4)
     }
 }

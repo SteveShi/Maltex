@@ -46,7 +46,20 @@ struct SettingsView: View {
             idealHeight: idealWindowHeight,
             maxHeight: maxWindowHeight
         )
-        .background(VisualEffectView(material: .hudWindow, blendingMode: .behindWindow).ignoresSafeArea())
+        .modifier(SettingsWindowBackground())
+    }
+}
+
+/// macOS 26 由系统设置窗口材质承载背景；macOS 14–15 沿用 HUD 材质铺底。
+private struct SettingsWindowBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content
+        } else {
+            content.background(
+                VisualEffectView(material: .hudWindow, blendingMode: .behindWindow).ignoresSafeArea()
+            )
+        }
     }
 }
 

@@ -14,11 +14,11 @@ struct WhatsNewSheetView: View {
                     .symbolRenderingMode(.hierarchical)
 
                 VStack(spacing: 4) {
-                    Text("欢迎使用 Maltex 1.2.4")
+                    Text("欢迎使用 Maltex 1.2.5")
                         .font(.title2)
                         .fontWeight(.bold)
 
-                    Text("全面升级的任务检查器，BT 节点、分块与文件选择一览无余")
+                    Text("全面接入 macOS 26 原生 Liquid Glass 液态玻璃体验")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -28,24 +28,24 @@ struct WhatsNewSheetView: View {
             // Features List
             VStack(spacing: 18) {
                 WhatsNewFeatureRow(
-                    icon: "person.2.fill",
+                    icon: "square.stack.3d.up.fill",
                     color: .accentColor,
-                    title: "实时客户端与连接监控",
-                    description: "新增 BT 已连接客户端列表，自动识别常见客户端与版本，实时查看地址、做种/阻塞状态、拥有进度与上下行速率。"
+                    title: "原生液态玻璃工具栏与控件",
+                    description: "主窗口工具栏按功能语义分组为独立 Liquid Glass 胶囊，检查器、菜单栏与弹窗操作按钮全面采用原生玻璃按钮样式。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "square.grid.3x2.fill",
+                    icon: "dock.rectangle",
                     color: .blue,
-                    title: "完整 BT 信息与分块可视化",
-                    description: "在概览页新增分块进度热力条、已上传量、分享率、Info Hash、种子元数据以及可折叠的 Tracker 列表。"
+                    title: "悬浮状态胶囊与边缘过渡",
+                    description: "主窗口底部状态栏与侧边栏引擎状态升级为悬浮 Liquid Glass 胶囊，列表与滚动区域新增柔和边缘过渡。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "checklist",
+                    icon: "slider.horizontal.3",
                     color: .green,
-                    title: "侧边栏直接勾选 BT 文件",
-                    description: "下载中、等待中或暂停中的多文件种子均可在检查器内搜索、筛选并动态调整勾选文件，一键应用生效。"
+                    title: "原生窗口材质与向下兼容",
+                    description: "在 macOS 26 上移除旧版 HUD 透底覆盖以呈现原生设置与弹窗材质，同时完整保留 macOS 14–15 兼容体验。"
                 )
             }
             .padding(.horizontal, 8)
@@ -61,7 +61,7 @@ struct WhatsNewSheetView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
+            .maltexGlassButtonStyle(prominent: true)
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
         }

@@ -43,7 +43,7 @@ struct TorrentConfirmView: View {
                 Spacer()
             }
             .padding()
-            .background(Color(NSColor.windowBackgroundColor))
+            .modifier(SheetChromeBackground())
 
             Divider()
 
@@ -90,7 +90,7 @@ struct TorrentConfirmView: View {
                                     downloadPath = panel.url?.path ?? downloadPath
                                 }
                             }
-                            .buttonStyle(.bordered)
+                            .maltexGlassButtonStyle(prominent: false)
                         }
                     }
                     .padding(.horizontal)
@@ -137,6 +137,7 @@ struct TorrentConfirmView: View {
                 }
                 .padding(.vertical)
             }
+            .maltexSoftScrollEdgeEffect(for: [.top, .bottom])
 
             Divider()
 
@@ -145,6 +146,7 @@ struct TorrentConfirmView: View {
                 Button("取消") {
                     onCancel()
                 }
+                .maltexGlassButtonStyle(prominent: false)
                 .keyboardShortcut(.cancelAction)
 
                 Spacer()
@@ -162,12 +164,12 @@ struct TorrentConfirmView: View {
                         onConfirm(downloadPath, selectedFileIndices)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .maltexGlassButtonStyle(prominent: true)
                 .keyboardShortcut(.defaultAction)
                 .disabled(selectedFileIndices.isEmpty)
             }
             .padding()
-            .background(Color(NSColor.windowBackgroundColor))
+            .modifier(SheetChromeBackground())
         }
         .frame(width: 550, height: 650)
         .onAppear {
@@ -261,6 +263,17 @@ struct FileRowView: View {
             } else {
                 selectedFileIndices.insert(file.index)
             }
+        }
+    }
+}
+
+/// sheet 原生玻璃材质只在旧系统需要窗口背景色兜底。
+private struct SheetChromeBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content
+        } else {
+            content.background(Color(NSColor.windowBackgroundColor))
         }
     }
 }

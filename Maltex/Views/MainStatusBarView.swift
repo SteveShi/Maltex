@@ -18,37 +18,78 @@ struct MainStatusBarView: View {
     }
 
     var body: some View {
+        Group {
+            if #available(macOS 26.0, *) {
+                floatingGlassStatusCluster
+            } else {
+                legacyBarLayout
+            }
+        }
+    }
+
+    private var legacyBarLayout: some View {
         VStack(spacing: 0) {
             Divider()
 
             HStack(spacing: 12) {
-                Text(countSummary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
+                countLabel
 
                 Spacer(minLength: 8)
 
-                HStack(spacing: 12) {
-                    SpeedReadout(
-                        systemImage: "arrow.down",
-                        bytesPerSecond: downloadSpeed,
-                        activeColor: .accentColor
-                    )
-
-                    SpeedReadout(
-                        systemImage: "arrow.up",
-                        bytesPerSecond: uploadSpeed,
-                        activeColor: .green
-                    )
-                }
-                .fixedSize()
+                speedReadouts
             }
             .padding(.horizontal, 14)
             .frame(height: 28)
             .background(.bar)
         }
+    }
+
+    private var countLabel: some View {
+        Text(countSummary)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .lineLimit(1)
+    }
+
+    private var speedReadouts: some View {
+        HStack(spacing: 12) {
+            SpeedReadout(
+                systemImage: "arrow.down",
+                bytesPerSecond: downloadSpeed,
+                activeColor: .accentColor
+            )
+
+            SpeedReadout(
+                systemImage: "arrow.up",
+                bytesPerSecond: uploadSpeed,
+                activeColor: .green
+            )
+        }
+        .fixedSize()
+    }
+
+    /// 悬浮胶囊簇：状态信息是纯只读数据，故不带 interactive 反馈。
+    @available(macOS 26.0, *)
+    private var floatingGlassStatusCluster: some View {
+        GlassGroupContainer(spacing: 10) {
+            HStack(spacing: 12) {
+                countLabel
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .glassEffect(.regular, in: .capsule)
+
+                Spacer(minLength: 8)
+
+                speedReadouts
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .glassEffect(.regular, in: .capsule)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 10)
+        .padding(.top, 4)
     }
 }
 

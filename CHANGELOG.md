@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.5] - 2026-12-30
+
+### Added
+- Adopted native macOS 26 Liquid Glass APIs (`GlassEffectContainer`, `.glassEffect`, `.glass` / `.glassProminent` button styles, `ToolbarSpacer`, and soft scroll edge effects) with full backward compatibility for macOS 14–15.
+- Grouped main window toolbar actions into distinct semantic Liquid Glass clusters (create task, transfer controls, and Inspector toggle).
+- Upgraded the main status bar and sidebar engine footer to floating Liquid Glass capsules on macOS 26+, including an interactive glass restart button when the engine reports an error.
+
+### Improved
+- Updated action bars and primary/secondary buttons across the Task Inspector, File Selection draft bar, Menu Bar popover, Add Task sheet, Torrent Confirmation sheet, and What's New sheet to use native glass controls on macOS 26+.
+- Added soft scroll edge effects to task lists, sidebar, Inspector scroll areas, and Torrent Confirmation file list.
+- Removed legacy `.hudWindow` and opaque sheet background overrides on macOS 26+ in Settings and Torrent Confirmation so native system window materials render cleanly.
+
+---
+
+### Chinese
+### 新增
+- 全面接入 macOS 26 原生 Liquid Glass API（`GlassEffectContainer`、`.glassEffect`、`.glass` / `.glassProminent` 按钮样式、`ToolbarSpacer` 与柔和滚动边缘过渡），同时完整保留 macOS 14–15 向下兼容。
+- 主窗口工具栏按功能语义拆分为独立原生液态玻璃胶囊簇（新建任务、传输控制与检查器开关）。
+- macOS 26+ 主窗口底部状态栏与侧边栏引擎状态升级为悬浮 Liquid Glass 胶囊，内核异常时提供交互式圆形玻璃重启按钮。
+
+### 优化
+- 任务检查器操作条、BT 文件勾选待应用浮层、菜单栏弹窗、新建任务、种子确认及新功能引导页的操作按钮在 macOS 26+ 全面采用原生玻璃控件。
+- 为任务列表、侧边栏、检查器滚动区与种子文件列表启用柔和滚动边缘过渡效果。
+- 在 macOS 26+ 移除设置窗口旧版 `.hudWindow` 铺底与种子确认页硬编码背景，充分呈现系统原生窗口与弹窗材质。
+
+---
+
 ## [1.2.4] - 2026-12-29
 
 ### Added
