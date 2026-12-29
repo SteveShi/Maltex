@@ -40,21 +40,30 @@ final class SparkleUpdaterDelegate: NSObject, SPUUpdaterDelegate {
 /// A wrapper around Sparkle's SPUStandardUpdaterController
 @MainActor
 class Updater: ObservableObject {
-    private let updaterController: SPUStandardUpdaterController
+    private let updaterController: SPUStandardUpdaterController?
     private let sparkleDelegate = SparkleUpdaterDelegate()
-    
+
     @Published var canCheckForUpdates = false
 
-    init() {
-        // Initialize Sparkle
-        updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: sparkleDelegate, userDriverDelegate: nil)
-        
-        updaterController.updater.publisher(for: \.canCheckForUpdates)
+    init(startingUpdater: Bool = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil) {
+        guard startingUpdater else {
+            updaterController = nil
+            return
+        }
+        // Skip Sparkle startup under XCTest host launches to avoid headless XPC/signing stalls.
+        let controller = SPUStandardUpdaterController(
+            startingUpdater: true,
+            updaterDelegate: sparkleDelegate,
+            userDriverDelegate: nil
+        )
+        updaterController = controller
+
+        controller.updater.publisher(for: \.canCheckForUpdates)
             .assign(to: &$canCheckForUpdates)
     }
-    
+
     /// Manually check for updates
     func checkForUpdates() {
-        updaterController.checkForUpdates(nil)
+        updaterController?.checkForUpdates(nil)
     }
 }

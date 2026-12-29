@@ -11,6 +11,7 @@ extension Notification.Name {
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         print("[App] Application will terminate, stopping engine...")
         EngineManager.shared.stop()
     }
@@ -48,6 +49,9 @@ struct MaltexApp: App {
     @StateObject private var updater = Updater()
     @State private var didRunLaunchTasks = false
     private let dockSpeedController = DockSpeedController()
+    private static var isRunningUnitTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
 
     init() {
         let taskStore = TaskStore()
@@ -55,7 +59,9 @@ struct MaltexApp: App {
         _taskStore = StateObject(wrappedValue: taskStore)
         _settingsStore = StateObject(wrappedValue: settingsStore)
 
-        dockSpeedController.setup(taskStore: taskStore, settingsStore: settingsStore)
+        if !Self.isRunningUnitTests {
+            dockSpeedController.setup(taskStore: taskStore, settingsStore: settingsStore)
+        }
     }
 
     var body: some Scene {
@@ -77,7 +83,7 @@ struct MaltexApp: App {
                     window.minSize = NSSize(width: 850, height: 520)
                 }
                 .task {
-                    guard !didRunLaunchTasks else { return }
+                    guard !Self.isRunningUnitTests, !didRunLaunchTasks else { return }
                     didRunLaunchTasks = true
                     await taskStore.startEngineOnLaunchIfNeeded(settings: settingsStore)
                     await autoSyncTrackersOnLaunch()
