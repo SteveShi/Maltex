@@ -7,6 +7,21 @@ on:
     paths:
       - 'CHANGELOG.md'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner label'
+        type: choice
+        default: 'macos-26-intel'
+        options:
+          - macos-26-intel
+          - xcode-27
+          - macos-26
+          - macos-15
+          - macos-15-intel
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   inspect:
@@ -50,7 +65,7 @@ jobs:
     name: Build and Release
     needs: inspect
     if: needs.inspect.outputs.skipped != 'true'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     permissions:
       contents: write
 
@@ -84,7 +99,7 @@ jobs:
           VERSION_CLEAN=${{ env.VERSION }}
           xcodebuild build \
             -scheme Maltex \
-            -destination "platform=macOS,arch=arm64" \
+            -destination "generic/platform=macOS" \
             -configuration Release \
             -derivedDataPath ./DerivedData/arm64 \
             MARKETING_VERSION=$VERSION_CLEAN \
@@ -94,7 +109,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             DEBUG_INFORMATION_FORMAT=dwarf \
             ENABLE_APP_INTENTS_METADATA_EXTRACTION=NO \
-            ONLY_ACTIVE_ARCH=YES \
+            ONLY_ACTIVE_ARCH=NO \
             ARCHS=arm64 \
             MACOSX_DEPLOYMENT_TARGET=14.0 \
             SWIFT_STRICT_CONCURRENCY=minimal \
@@ -106,7 +121,7 @@ jobs:
           VERSION_CLEAN=${{ env.VERSION }}
           xcodebuild build \
             -scheme Maltex \
-            -destination "platform=macOS,arch=x86_64" \
+            -destination "generic/platform=macOS" \
             -configuration Release \
             -derivedDataPath ./DerivedData/x86_64 \
             MARKETING_VERSION=$VERSION_CLEAN \
