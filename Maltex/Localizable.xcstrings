@@ -103,6 +103,40 @@
         }
       }
     },
+    "0 为不限；纯数字按 KB/s，支持 K/M/G 与小数（如 1.5M）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 = unlimited; plain numbers use KB/s. Supports K/M/G and decimals (e.g. 1.5M)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 为不限；纯数字按 KB/s，支持 K/M/G 与小数（如 1.5M）"
+          }
+        }
+      }
+    },
+    "0 为不限；纯数字按 KB/s，支持整数 K/M（如 512K、2M）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 = unlimited; plain numbers use KB/s. Supports integer K/M (e.g. 512K, 2M)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 为不限；纯数字按 KB/s，支持整数 K/M（如 512K、2M）"
+          }
+        }
+      }
+    },
     "Aria2": {
       "extractionState": "manual",
       "localizations": {
@@ -799,6 +833,23 @@
         }
       }
     },
+    "Tracker 管理": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracker Management"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracker 管理"
+          }
+        }
+      }
+    },
     "UPnP / NAT-PMP": {
       "extractionState": "manual",
       "localizations": {
@@ -969,6 +1020,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overall Download Limit"
+          }
+        }
+      }
+    },
+    "下载": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载"
           }
         }
       }
@@ -1747,6 +1815,23 @@
         }
       }
     },
+    "做种与连接": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seeding & Peers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "做种与连接"
+          }
+        }
+      }
+    },
     "做种数": {
       "extractionState": "manual",
       "localizations": {
@@ -1833,6 +1918,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "允许覆盖文件"
+          }
+        }
+      }
+    },
+    "全新单层侧边栏设置架构": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Single-Level Sidebar Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全新单层侧边栏设置架构"
+          }
+        }
+      }
+    },
+    "全新原生 macOS 系统设置风格、更清晰的分栏与对齐排版": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native macOS System Settings redesign with cleaner navigation and crisp alignment"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全新原生 macOS 系统设置风格、更清晰的分栏与对齐排版"
           }
         }
       }
@@ -1974,6 +2093,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "全面聚焦 Apple Silicon（arm64），从源码重编零第三方依赖的 aria2c 1.37.0 并将单服务器最大连接数解锁至 128，双内核一致支持。"
+          }
+        }
+      }
+    },
+    "全面采用 macOS 原生分组表单，统一开关样式、下拉菜单贴右对齐、数值与单位等宽列齐平，并移除端口数字千分位逗号。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built with native macOS grouped forms, uniform switches, flush-right pickers, aligned numeric/unit columns, and clean ungrouped port numbers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面采用 macOS 原生分组表单，统一开关样式、下拉菜单贴右对齐、数值与单位等宽列齐平，并移除端口数字千分位逗号。"
           }
         }
       }
@@ -2599,6 +2735,23 @@
         }
       }
     },
+    "原生分组表单与像素级对齐": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native Grouped Forms & Crisp Alignment"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生分组表单与像素级对齐"
+          }
+        }
+      }
+    },
     "原生液态玻璃工具栏与控件": {
       "extractionState": "manual",
       "localizations": {
@@ -2783,6 +2936,23 @@
         }
       }
     },
+    "启动与通知": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup & Notifications"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动与通知"
+          }
+        }
+      }
+    },
     "启动时自动同步 Tracker": {
       "extractionState": "manual",
       "localizations": {
@@ -2812,6 +2982,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enable Proxy"
+          }
+        }
+      }
+    },
+    "告别顶部标签内嵌二级侧边栏，整合为「常规 / 下载 / 网络与代理 / BitTorrent / 引擎」五个无重复分类，高频设置一目了然。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaces nested tabs and sub-sidebars with 5 clean categories—General, Downloads, Network, BitTorrent, and Engine—with zero duplicate controls."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "告别顶部标签内嵌二级侧边栏，整合为「常规 / 下载 / 网络与代理 / BitTorrent / 引擎」五个无重复分类，高频设置一目了然。"
           }
         }
       }
@@ -2974,6 +3161,23 @@
         }
       }
     },
+    "基于 MITNC-1.1 协议发布": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licensed under MITNC-1.1"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基于 MITNC-1.1 协议发布"
+          }
+        }
+      }
+    },
     "基础设置": {
       "extractionState": "manual",
       "localizations": {
@@ -3131,6 +3335,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制链接"
+          }
+        }
+      }
+    },
+    "外观与语言": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance & Language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观与语言"
           }
         }
       }
@@ -3300,6 +3521,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Password"
+          }
+        }
+      }
+    },
+    "将预设 Tracker 源收纳入可折叠双列网格，并在涉及引擎参数的页面底部提供统一的「应用并重启内核」操作条。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset tracker sources now live in a collapsible two-column grid, paired with a unified Apply & Restart Engine bar across engine-backed panes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将预设 Tracker 源收纳入可折叠双列网格，并在涉及引擎参数的页面底部提供统一的「应用并重启内核」操作条。"
           }
         }
       }
@@ -3586,6 +3824,23 @@
         }
       }
     },
+    "已选 %lld 个源": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sources selected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %lld 个源"
+          }
+        }
+      }
+    },
     "已选择 %lld 个任务": {
       "extractionState": "manual",
       "localizations": {
@@ -3783,6 +4038,23 @@
         }
       }
     },
+    "引擎": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引擎"
+          }
+        }
+      }
+    },
     "引擎未运行": {
       "extractionState": "manual",
       "localizations": {
@@ -3796,6 +4068,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "引擎未运行"
+          }
+        }
+      }
+    },
+    "引擎状态": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine Status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引擎状态"
           }
         }
       }
@@ -4981,6 +5270,23 @@
         }
       }
     },
+    "更紧凑的 Tracker 管理与统一重启栏": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Tracker Sources & Unified Restart Bar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紧凑的 Tracker 管理与统一重启栏"
+          }
+        }
+      }
+    },
     "最大下载结果": {
       "extractionState": "manual",
       "localizations": {
@@ -5496,6 +5802,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "欢迎使用 Maltex 1.2.7"
+          }
+        }
+      }
+    },
+    "欢迎使用 Maltex 1.2.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.8"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.8"
           }
         }
       }
@@ -6395,6 +6718,23 @@
         }
       }
     },
+    "端口与行为": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ports & Behavior"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端口与行为"
+          }
+        }
+      }
+    },
     "等待下载": {
       "extractionState": "manual",
       "localizations": {
@@ -6554,6 +6894,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "结束录制并保存"
+          }
+        }
+      }
+    },
+    "网络与代理": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络与代理"
           }
         }
       }
@@ -7141,6 +7498,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择"
+          }
+        }
+      }
+    },
+    "选择 Tracker 源": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracker Sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 Tracker 源"
           }
         }
       }

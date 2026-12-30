@@ -14,11 +14,11 @@ struct WhatsNewSheetView: View {
                     .symbolRenderingMode(.hierarchical)
 
                 VStack(spacing: 4) {
-                    Text("欢迎使用 Maltex 1.2.7")
+                    Text("欢迎使用 Maltex 1.2.8")
                         .font(.title2)
                         .fontWeight(.bold)
 
-                    Text("应用内语言切换、BEP-15 UDP/HTTP Tracker 探测修复与测试隔离")
+                    Text("全新原生 macOS 系统设置风格、更清晰的分栏与对齐排版")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -28,24 +28,24 @@ struct WhatsNewSheetView: View {
             // Features List
             VStack(spacing: 18) {
                 WhatsNewFeatureRow(
-                    icon: "globe",
+                    icon: "sidebar.left",
                     color: .accentColor,
-                    title: "应用内界面语言选择器",
-                    description: "在「常规设置」新增「跟随系统 / 简体中文 / English」语言切换，主窗口、设置与菜单栏即时生效并同步应用偏好。"
+                    title: "全新单层侧边栏设置架构",
+                    description: "告别顶部标签内嵌二级侧边栏，整合为「常规 / 下载 / 网络与代理 / BitTorrent / 引擎」五个无重复分类，高频设置一目了然。"
+                )
+
+                WhatsNewFeatureRow(
+                    icon: "slider.horizontal.3",
+                    color: .blue,
+                    title: "原生分组表单与像素级对齐",
+                    description: "全面采用 macOS 原生分组表单，统一开关样式、下拉菜单贴右对齐、数值与单位等宽列齐平，并移除端口数字千分位逗号。"
                 )
 
                 WhatsNewFeatureRow(
                     icon: "antenna.radiowaves.left.and.right",
-                    color: .blue,
-                    title: "Tracker 探测全面升级（HTTP 与 UDP）",
-                    description: "放行明文 HTTP Tracker 探测、新增 BEP-15 UDP 握手检测与 8 路并发探测，并在探测时复用代理配置，解决误报离线或未知的问题。"
-                )
-
-                WhatsNewFeatureRow(
-                    icon: "checkmark.shield.fill",
-                    color: .green,
-                    title: "偏好存储与测试环境严格隔离",
-                    description: "支持为 SettingsStore 注入独立 UserDefaults 域，彻底杜绝运行单元测试时污染本机代理与 RPC 端口配置。"
+                    color: .orange,
+                    title: "更紧凑的 Tracker 管理与统一重启栏",
+                    description: "将预设 Tracker 源收纳入可折叠双列网格，并在涉及引擎参数的页面底部提供统一的「应用并重启内核」操作条。"
                 )
             }
             .padding(.horizontal, 8)

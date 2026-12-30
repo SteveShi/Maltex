@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.8] - 2026-12-31
+
+### Changed
+- Redesigned the Preferences window into a native macOS System Settings layout (`NavigationSplitView` + `.formStyle(.grouped)`) with 5 clean, non-overlapping top-level categories: **General**, **Downloads**, **Network**, **BitTorrent**, and **Engine**, removing the old nested Tab + 7-item Aria2 sidebar and duplicated concurrency/speed-limit controls.
+- Modularized the monolithic 1,400-line `SettingsView.swift` into dedicated pane files under `Maltex/Views/Settings/`.
+
+### Improved
+- Unified control alignment across all settings panes: flush-right pop-up pickers, uniform switch styles, fixed-width numeric & unit columns (including aligned Seed Ratio and Speed Limit inputs), leading-aligned text paths/hosts, and ungrouped numeric formatting for port numbers (`6881`, `16800`).
+- Streamlined BitTorrent Tracker management with a top sync bar, collapsible 2-column preset source grid, and a unified bottom bar (`Apply & Restart Engine`) across engine-backed panes.
+- Updated license metadata text in General settings to accurately reflect `MITNC-1.1`.
+
+---
+
+### Chinese
+### 变更
+- 将偏好设置窗口重构为原生 macOS「系统设置」布局（`NavigationSplitView` + `.formStyle(.grouped)`），精简为 **常规 / 下载 / 网络与代理 / BitTorrent / 引擎** 五个互不重叠的一级分类，彻底消除原顶部标签内嵌套二级侧边栏及重复的并发/限速配置。
+- 将原本 1400 余行的单文件 `SettingsView.swift` 按功能模块拆分为 `Maltex/Views/Settings/` 下的独立面板文件。
+
+### 优化
+- 全面统一设置页排版对齐：下拉选择器贴齐右边缘、统一原生开关样式、锁定数值输入与单位后缀等宽列（含「分享率」占位槽与「速度限制」总宽齐平）、路径/主机文本左对齐，并消除端口号千分位逗号（如 `6881`、`16800`）。
+- 优化 BitTorrent Tracker 管理区域：同步栏置顶、14 个预设源收纳为可折叠双列网格，并在涉及引擎参数的 4 个页面底部提供统一的「应用并重启内核」原生操作条。
+- 修正「关于与开源协议」中的 Maltex 许可证说明为 `MITNC-1.1`。
+
+---
+
 ## [1.2.7] - 2026-12-30
 
 ### Added
