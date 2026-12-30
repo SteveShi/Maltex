@@ -5,7 +5,7 @@
   <br>
   <b>基于 SwiftUI 构建的强大原生 macOS 下载工具。</b>
   <br>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-red.svg" alt="License: MITNC-1.1"></a>
 </p>
 
 Maltex 是广受欢迎的 [Motrix](https://motrix.app/zh-CN) 下载管理器的原生重构版本，专为 macOS 生态系统设计。通过充分利用 SwiftUI 的性能优势和 `aria2` 引擎的稳定性，Maltex 为您提供更快速、更高效且深度集成的下载体验。
