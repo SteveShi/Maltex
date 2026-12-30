@@ -12,6 +12,7 @@ struct MaltexMenuBar: Scene {
     var body: some Scene {
         MenuBarExtra {
             MenuBarView(taskStore: taskStore, settingsStore: settingsStore)
+                .environment(\.locale, settingsStore.appLanguage.locale)
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "arrow.down.circle")

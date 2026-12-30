@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.7] - 2026-12-30
+
+### Added
+- Added an in-app Language selector (`System` / `简体中文` / `English`) under **Preferences → General**, updating SwiftUI scenes immediately via `\.locale` and syncing `AppleLanguages` for system menus.
+- Added BEP-15 UDP tracker connect handshake probing (`NWConnection`) and bounded 8-way concurrent probing to `TrackerService`, with HTTP `HEAD` → `GET` fallback and proxy propagation.
+
+### Fixed
+- Fixed all `http://` trackers falsely reporting offline due to macOS App Transport Security blocking plaintext requests by configuring `NSAppTransportSecurity.NSAllowsArbitraryLoads = true` in `Info.plist`.
+- Fixed unit tests polluting the live `app.maltex.native` preferences (such as `proxyEnabled`, `127.0.0.1:7890`, `rpcPort`, and `customAria2Path`) by injecting isolated `UserDefaults` suites into `SettingsStore` and the XCTest host.
+
+---
+
+### Chinese
+### 新增
+- 在 **偏好设置 → 常规** 新增应用内界面语言选择器（`跟随系统` / `简体中文` / `English`），通过 `\.locale` 即时切换主窗口、设置与菜单栏语言，并同步 `AppleLanguages`。
+- 为 `TrackerService` 新增 BEP-15 UDP Tracker 握手探测（`NWConnection`）与 8 路有界并发探测，HTTP 探测支持 `HEAD` 失败回退 `GET` 并复用当前代理配置。
+
+### 修复
+- 修复因 `Info.plist` 缺少 `NSAppTransportSecurity.NSAllowsArbitraryLoads` 导致所有明文 `http://` Tracker 探测被 macOS ATS 拦截误判为离线的问题。
+- 修复单元测试共享 `UserDefaults.standard` 导致 `proxyEnabled`、`127.0.0.1:7890`、`rpcPort` 等测试数据污染本机正式配置的问题，改为为 `SettingsStore` 与测试宿主注入独立 `UserDefaults` 域。
+
+---
+
 ## [1.2.6] - 2026-12-30
 
 ### Added

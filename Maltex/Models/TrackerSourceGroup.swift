@@ -137,8 +137,8 @@ struct TrackerFetchResult {
 enum TrackerProbeStatus: String, Sendable {
     case unknown   // Not yet probed or non-probeable protocol
     case checking  // Probe in progress
-    case online    // HTTP HEAD succeeded
-    case offline   // HTTP HEAD failed or timed out
+    case online    // HTTP/HTTPS probe succeeded, or UDP BEP-15 connect got a valid reply
+    case offline   // Probe failed, timed out, or the tracker returned a server error
 }
 
 /// A single tracker entry with probe state, for display in the probe list.
@@ -148,11 +148,18 @@ struct TrackerEntry: Identifiable {
     let protocolScheme: String
     var status: TrackerProbeStatus
 
-    /// Whether this tracker can be probed (HTTP/HTTPS only).
-    /// UDP/WS/WSS trackers can't be checked via HTTP HEAD.
+    /// Whether this tracker can be probed.
+    ///
+    /// HTTP/HTTPS trackers are probed with a `HEAD` request (falling back to `GET`),
+    /// and UDP trackers are probed with a BEP-15 connect handshake.
+    /// WS/WSS trackers have no lightweight handshake and stay `unknown`.
     var isProbeable: Bool {
-        let scheme = protocolScheme.lowercased()
-        return scheme == "http" || scheme == "https"
+        switch protocolScheme.lowercased() {
+        case "http", "https", "udp":
+            return true
+        default:
+            return false
+        }
     }
 
     /// Extracts protocol scheme from a tracker URL (e.g. "udp", "http", "https").

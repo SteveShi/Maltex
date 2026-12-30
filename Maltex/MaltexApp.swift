@@ -61,9 +61,20 @@ struct MaltexApp: App {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
+    /// Isolated defaults suite used while running unit tests so the test host never
+    /// reads or writes the user's real `~/Library/Preferences/app.maltex.native.plist`.
+    private static let unitTestDefaultsSuiteName = "app.maltex.native.unit-tests-host"
+
     init() {
         let taskStore = TaskStore()
-        let settingsStore = SettingsStore()
+        let settingsStore: SettingsStore
+        if Self.isRunningUnitTests {
+            let defaults =
+                UserDefaults(suiteName: Self.unitTestDefaultsSuiteName) ?? .standard
+            settingsStore = SettingsStore(defaults: defaults)
+        } else {
+            settingsStore = SettingsStore()
+        }
         _taskStore = StateObject(wrappedValue: taskStore)
         _settingsStore = StateObject(wrappedValue: settingsStore)
 
@@ -77,6 +88,7 @@ struct MaltexApp: App {
             MainView()
                 .environmentObject(taskStore)
                 .environmentObject(settingsStore)
+                .environment(\.locale, settingsStore.appLanguage.locale)
                 .handlesExternalEvents(preferring: ["main", "*"], allowing: ["main", "*"])
                 .onOpenURL { url in
                     handleIncomingURL(url)
@@ -142,6 +154,7 @@ struct MaltexApp: App {
             SettingsView()
                 .environmentObject(settingsStore)
                 .environmentObject(taskStore)
+                .environment(\.locale, settingsStore.appLanguage.locale)
                 .onAppear {
                     applyAppearance(settingsStore.appearanceMode)
                 }

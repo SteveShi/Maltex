@@ -256,6 +256,15 @@ struct GeneralSettingsView: View {
                             .labelsHidden()
                             .frame(width: 220)
                         }
+                        AlignedFormRow("界面语言", description: "部分系统菜单重启后生效") {
+                            Picker("", selection: $settings.appLanguage) {
+                                ForEach(SettingsStore.AppLanguage.allCases) { language in
+                                    Text(language.localizedName).tag(language)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(width: 160)
+                        }
                     }
                 }
 
@@ -1362,7 +1371,14 @@ struct BTSettingsView: View {
             trackerEntries[i].status = trackerEntries[i].isProbeable ? .checking : .unknown
         }
 
-        await trackerService.probeTrackers(entries: trackerEntries) { url, status in
+        let proxyHost = settings.proxyEnabled ? settings.proxyHost : nil
+        let proxyPort = settings.proxyEnabled ? settings.proxyPort : nil
+
+        await trackerService.probeTrackers(
+            entries: trackerEntries,
+            proxyHost: proxyHost,
+            proxyPort: proxyPort
+        ) { url, status in
             Task { @MainActor in
                 if let idx = trackerEntries.firstIndex(where: { $0.url == url }) {
                     trackerEntries[idx].status = status

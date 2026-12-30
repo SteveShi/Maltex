@@ -230,7 +230,7 @@ struct MainView: View {
     }
 
     private func presentWhatsNewIfNeeded() {
-        let whatsNewVersion = "1.2.6"
+        let whatsNewVersion = "1.2.7"
         if lastPresentedWhatsNewVersion != whatsNewVersion {
             lastPresentedWhatsNewVersion = whatsNewVersion
             isShowingWhatsNew = true

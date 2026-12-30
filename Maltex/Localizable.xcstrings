@@ -441,6 +441,23 @@
         }
       }
     },
+    "English": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }
+      }
+    },
     "GPLv2 协议": {
       "extractionState": "manual",
       "localizations": {
@@ -739,6 +756,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trackers Updated"
+          }
+        }
+      }
+    },
+    "Tracker 探测全面升级（HTTP 与 UDP）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgraded HTTP & UDP Tracker Probing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracker 探测全面升级（HTTP 与 UDP）"
           }
         }
       }
@@ -1675,6 +1709,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save Magnet metadata as torrent file"
+          }
+        }
+      }
+    },
+    "偏好存储与测试环境严格隔离": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isolated Preferences for Tests"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏好存储与测试环境严格隔离"
           }
         }
       }
@@ -2850,6 +2901,23 @@
         }
       }
     },
+    "在「常规设置」新增「跟随系统 / 简体中文 / English」语言切换，主窗口、设置与菜单栏即时生效并同步应用偏好。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch between System, Simplified Chinese, and English in General settings with instant UI updates across main, settings, and menu bar windows."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「常规设置」新增「跟随系统 / 简体中文 / English」语言切换，主窗口、设置与菜单栏即时生效并同步应用偏好。"
+          }
+        }
+      }
+    },
     "在列表中选择一个下载任务以查看详情。": {
       "extractionState": "manual",
       "localizations": {
@@ -3580,6 +3648,40 @@
         }
       }
     },
+    "应用内界面语言选择器": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In-App Language Selector"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用内界面语言选择器"
+          }
+        }
+      }
+    },
+    "应用内语言切换、BEP-15 UDP/HTTP Tracker 探测修复与测试隔离": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In-app language switcher, BEP-15 UDP/HTTP tracker probing fixes, and test isolation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用内语言切换、BEP-15 UDP/HTTP Tracker 探测修复与测试隔离"
+          }
+        }
+      }
+    },
     "应用并重启内核": {
       "extractionState": "manual",
       "localizations": {
@@ -4131,6 +4233,23 @@
         }
       }
     },
+    "支持为 SettingsStore 注入独立 UserDefaults 域，彻底杜绝运行单元测试时污染本机代理与 RPC 端口配置。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SettingsStore now accepts isolated UserDefaults suites so running unit tests never pollutes your live proxy or RPC port preferences."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持为 SettingsStore 注入独立 UserDefaults 域，彻底杜绝运行单元测试时污染本机代理与 RPC 端口配置。"
+          }
+        }
+      }
+    },
     "收起列表": {
       "extractionState": "manual",
       "localizations": {
@@ -4144,6 +4263,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "收起列表"
+          }
+        }
+      }
+    },
+    "放行明文 HTTP Tracker 探测、新增 BEP-15 UDP 握手检测与 8 路并发探测，并在探测时复用代理配置，解决误报离线或未知的问题。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enabled plaintext HTTP tracker probing, added BEP-15 UDP handshake checks with 8-way concurrency, and applied proxy settings to probes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放行明文 HTTP Tracker 探测、新增 BEP-15 UDP 握手检测与 8 路并发探测，并在探测时复用代理配置，解决误报离线或未知的问题。"
           }
         }
       }
@@ -5347,6 +5483,23 @@
         }
       }
     },
+    "欢迎使用 Maltex 1.2.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.7"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.7"
+          }
+        }
+      }
+    },
     "正在上传": {
       "extractionState": "manual",
       "localizations": {
@@ -5782,6 +5935,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Username"
+          }
+        }
+      }
+    },
+    "界面语言": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "界面语言"
           }
         }
       }
@@ -6249,6 +6419,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待中"
+          }
+        }
+      }
+    },
+    "简体中文": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "简体中文"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "简体中文"
           }
         }
       }
@@ -6998,6 +7185,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partial Sync Success"
+          }
+        }
+      }
+    },
+    "部分系统菜单重启后生效": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart to apply to all menu items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分系统菜单重启后生效"
           }
         }
       }

@@ -14,11 +14,11 @@ struct WhatsNewSheetView: View {
                     .symbolRenderingMode(.hierarchical)
 
                 VStack(spacing: 4) {
-                    Text("欢迎使用 Maltex 1.2.6")
+                    Text("欢迎使用 Maltex 1.2.7")
                         .font(.title2)
                         .fontWeight(.bold)
 
-                    Text("纯 Apple Silicon 双内核升级、128 线程与外观模式切换")
+                    Text("应用内语言切换、BEP-15 UDP/HTTP Tracker 探测修复与测试隔离")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -28,24 +28,24 @@ struct WhatsNewSheetView: View {
             // Features List
             VStack(spacing: 18) {
                 WhatsNewFeatureRow(
-                    icon: "bolt.horizontal.circle.fill",
+                    icon: "globe",
                     color: .accentColor,
-                    title: "aria2-next v3.1.5 与双内核严格隔离",
-                    description: "升级实验内核至重写核心 v3.1.5，接入移动下载目录、单 GID 磁力选文件、BT 单文件优先级/重汇报/重校验与原生 HLS/DASH 媒体下载，并基于运行时探测严格隔离双内核参数与设置。"
+                    title: "应用内界面语言选择器",
+                    description: "在「常规设置」新增「跟随系统 / 简体中文 / English」语言切换，主窗口、设置与菜单栏即时生效并同步应用偏好。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "cpu.fill",
+                    icon: "antenna.radiowaves.left.and.right",
                     color: .blue,
-                    title: "纯 Apple Silicon 与 128 线程解锁",
-                    description: "全面聚焦 Apple Silicon（arm64），从源码重编零第三方依赖的 aria2c 1.37.0 并将单服务器最大连接数解锁至 128，双内核一致支持。"
+                    title: "Tracker 探测全面升级（HTTP 与 UDP）",
+                    description: "放行明文 HTTP Tracker 探测、新增 BEP-15 UDP 握手检测与 8 路并发探测，并在探测时复用代理配置，解决误报离线或未知的问题。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "circle.lefthalf.filled",
+                    icon: "checkmark.shield.fill",
                     color: .green,
-                    title: "深色与浅色外观模式切换",
-                    description: "在「常规设置」新增「跟随系统 / 浅色 / 深色」即时切换，并优化设置卡片在浅色模式下的层次与可读性。"
+                    title: "偏好存储与测试环境严格隔离",
+                    description: "支持为 SettingsStore 注入独立 UserDefaults 域，彻底杜绝运行单元测试时污染本机代理与 RPC 端口配置。"
                 )
             }
             .padding(.horizontal, 8)

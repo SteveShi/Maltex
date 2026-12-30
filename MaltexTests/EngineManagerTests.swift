@@ -3,45 +3,26 @@ import XCTest
 
 @MainActor
 final class EngineManagerTests: XCTestCase {
-    private let defaultsKeys = [
-        "aria2BinarySource",
-        "customAria2Path",
-        "detachShareOnly",
-        "maxOverallDownloadLimit",
-        "maxOverallUploadLimit",
-        "proxyEnabled",
-        "proxyHost",
-        "proxyPort",
-        "proxyUser",
-        "proxyPass",
-        "rpcPort",
-        "rpcSecret",
-        "extraAria2Arguments",
-        "btSaveMetadata",
-        "btForceEncryption",
-        "maxConnectionPerServer",
-    ]
-    private var savedDefaults: [String: Any] = [:]
+    /// Fresh, per-test isolated defaults suite so tests never touch the shared app plist.
+    private var suiteName = ""
+    private var testDefaults: UserDefaults!
 
     override func setUp() {
         super.setUp()
-        savedDefaults = defaultsKeys.reduce(into: [:]) { result, key in
-            result[key] = UserDefaults.standard.object(forKey: key)
-        }
-        for key in defaultsKeys {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
+        suiteName = "app.maltex.native.tests.\(UUID().uuidString)"
+        testDefaults = UserDefaults(suiteName: suiteName)!
     }
 
     override func tearDown() {
-        for key in defaultsKeys {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
-        for (key, value) in savedDefaults {
-            UserDefaults.standard.set(value, forKey: key)
-        }
-        savedDefaults = [:]
+        testDefaults.removePersistentDomain(forName: suiteName)
+        testDefaults = nil
+        suiteName = ""
         super.tearDown()
+    }
+
+    /// Builds a settings store backed by this test's isolated defaults suite.
+    private func makeSettings() -> SettingsStore {
+        SettingsStore(defaults: testDefaults)
     }
 
     func testNormalizedSpeedLimitHandlesZeroEmptyPlainNumbersAndUnits() {
@@ -66,7 +47,7 @@ final class EngineManagerTests: XCTestCase {
 
     func testDualEngineCLIArgumentIsolation() {
         let engine = EngineManager()
-        let settings = SettingsStore()
+        let settings = makeSettings()
         settings.btSaveMetadata = true
         settings.btForceEncryption = true
         settings.detachShareOnly = true
@@ -101,7 +82,7 @@ final class EngineManagerTests: XCTestCase {
 
     func testDetachShareOnlyIsEmittedOnlyForAria2Next() {
         let engine = EngineManager()
-        let settings = SettingsStore()
+        let settings = makeSettings()
         settings.detachShareOnly = true
 
         settings.aria2BinarySource = .bundled
@@ -115,7 +96,7 @@ final class EngineManagerTests: XCTestCase {
 
     func testBuildArgumentsIncludesRPCSecretProxyAndSpeedLimits() {
         let engine = EngineManager()
-        let settings = SettingsStore()
+        let settings = makeSettings()
         settings.rpcPort = 16899
         settings.rpcSecret = "topsecret"
         settings.maxOverallDownloadLimit = "500"
@@ -138,7 +119,7 @@ final class EngineManagerTests: XCTestCase {
 
     func testResolveBinaryURLForCustomSource() {
         let engine = EngineManager()
-        let settings = SettingsStore()
+        let settings = makeSettings()
         settings.aria2BinarySource = .custom
 
         settings.customAria2Path = ""
@@ -237,7 +218,7 @@ final class EngineManagerTests: XCTestCase {
 
     func testMaxConnectionPerServerSupportsUpTo128AndClampsBounds() {
         let engine = EngineManager()
-        let settings = SettingsStore()
+        let settings = makeSettings()
 
         settings.maxConnectionPerServer = 128
         let args128 = engine.buildArguments(settings: settings)
