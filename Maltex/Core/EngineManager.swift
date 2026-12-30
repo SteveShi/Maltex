@@ -203,9 +203,10 @@ class EngineManager: ObservableObject {
     }
 
     func buildArguments(settings: SettingsStore) -> [String] {
-        // aria2-next 2.4.x 已回退到标准 aria2(v2.1.4) 基线，参数与标准内核一致。
-        // 仅 --detach-share-only 为其独有，单独按需追加。
+        // 双内核参数严格隔离：aria2-next v3.1.5 移除了部分标准 aria2c 选项，
+        // 并新增了自有选项（--bt-encryption、--detach-share-only），不能混用。
         let isAria2Next = settings.aria2BinarySource == .bundledAria2Next
+        let connectionLimit = min(max(settings.maxConnectionPerServer, 1), 128)
         var args = [
             "--enable-rpc",
             "--rpc-listen-all=\(settings.rpcListenAll ? "true" : "false")",
@@ -213,14 +214,13 @@ class EngineManager: ObservableObject {
             "--rpc-allow-origin-all=\(settings.rpcAllowOriginAll ? "true" : "false")",
             "--dir=\(settings.downloadPath.isEmpty ? "/tmp" : settings.downloadPath)",
             "--max-concurrent-downloads=\(settings.maxConcurrentDownloads)",
-            "--max-connection-per-server=\(settings.maxConnectionPerServer)",
-            "--split=\(settings.maxConnectionPerServer)",
+            "--max-connection-per-server=\(connectionLimit)",
+            "--split=\(connectionLimit)",
             "--min-split-size=\(settings.minSplitSize)M",
             "--max-tries=\(settings.maxTries)",
             "--retry-wait=\(settings.retryWait)",
             "--timeout=\(settings.timeout)",
             "--connect-timeout=\(settings.connectTimeout)",
-            "--disk-cache=\(settings.diskCache)M",
             "--max-download-result=\(settings.maxDownloadResult)",
             "--file-allocation=\(settings.fileAllocation)",
             "--continue=\(settings.continueDownloads ? "true" : "false")",
@@ -228,11 +228,17 @@ class EngineManager: ObservableObject {
             "--allow-overwrite=\(settings.allowOverwrite ? "true" : "false")",
             "--check-certificate=\(settings.checkCertificate ? "true" : "false")",
             "--disable-ipv6=true",
-            "--content-disposition-default-utf8=\(settings.contentDispositionDefaultUTF8 ? "true" : "false")",
             "--save-session-interval=\(settings.saveSessionInterval)",
             "--log=\(logPath.path)",
             "--log-level=notice",
         ]
+
+        // 仅标准 aria2c 支持的有效参数
+        if !isAria2Next {
+            args.append("--disk-cache=\(settings.diskCache)M")
+            args.append(
+                "--content-disposition-default-utf8=\(settings.contentDispositionDefaultUTF8 ? "true" : "false")")
+        }
 
         if !settings.userAgent.isEmpty {
             args.append("--user-agent=\(settings.userAgent)")
@@ -260,35 +266,49 @@ class EngineManager: ObservableObject {
         }
 
         args.append("--listen-port=\(settings.btPort)")
-        args.append("--dht-listen-port=\(settings.dhtPort)")
         args.append("--enable-dht=true")
         args.append("--bt-enable-lpd=true")
         args.append("--enable-peer-exchange=true")
         args.append("--bt-max-peers=\(settings.btMaxPeers)")
-        args.append("--bt-request-peer-speed-limit=\(settings.btRequestPeerSpeedLimit)K")
         args.append("--seed-ratio=\(settings.seedRatio)")
         if settings.seedTime > 0 {
             args.append("--seed-time=\(settings.seedTime)")
         }
 
-        if settings.btSaveMetadata {
-            args.append("--bt-save-metadata=true")
+        if !isAria2Next {
+            // 以下选项在 aria2-next v3.1.5 已被移除
+            args.append("--dht-listen-port=\(settings.dhtPort)")
+            args.append("--bt-request-peer-speed-limit=\(settings.btRequestPeerSpeedLimit)K")
+            if settings.btSaveMetadata {
+                args.append("--bt-save-metadata=true")
+            }
+            if settings.btForceEncryption {
+                args.append("--bt-require-crypto=true")
+                args.append("--bt-min-crypto-level=arc4")
+            }
         }
-        if settings.btForceEncryption {
-            args.append("--bt-require-crypto=true")
-            args.append("--bt-min-crypto-level=arc4")
-        }
-        // aria2-next 2.4.2+ 独有：统计并发时排除仅做种任务
-        if isAria2Next && settings.detachShareOnly {
-            args.append("--detach-share-only=true")
+
+        if isAria2Next {
+            // aria2-next 独有参数
+            if settings.btForceEncryption {
+                args.append("--bt-encryption=required")
+            }
+            // aria2-next 2.4.2+ 独有：统计并发时排除仅做种任务
+            if settings.detachShareOnly {
+                args.append("--detach-share-only=true")
+            }
         }
         if !settings.rpcSecret.isEmpty {
             args.append("--rpc-secret=\(settings.rpcSecret)")
         }
-        if let downloadLimit = normalizedSpeedLimit(settings.maxOverallDownloadLimit) {
+        if let downloadLimit = normalizedSpeedLimit(
+            settings.maxOverallDownloadLimit, allowDecimal: isAria2Next)
+        {
             args.append("--max-overall-download-limit=\(downloadLimit)")
         }
-        if let uploadLimit = normalizedSpeedLimit(settings.maxOverallUploadLimit) {
+        if let uploadLimit = normalizedSpeedLimit(
+            settings.maxOverallUploadLimit, allowDecimal: isAria2Next)
+        {
             args.append("--max-overall-upload-limit=\(uploadLimit)")
         }
         if settings.proxyEnabled && !settings.proxyHost.isEmpty {
@@ -309,14 +329,41 @@ class EngineManager: ObservableObject {
     }
 
     /// 归一化限速输入：空或 "0" 视为不限（返回 nil）。
-    /// 纯数字按 KB/s 处理（追加 K）；带单位或小数（如 1.5M）原样传递，小数单位需 aria2-next。
-    func normalizedSpeedLimit(_ raw: String) -> String? {
+    /// 纯数字按 KB/s 处理（追加 K）；带单位或小数（如 1.5M）在 `allowDecimal == true`（aria2-next）时原样传递。
+    /// 当 `allowDecimal == false`（标准 aria2c）时，小数限速会被换算为整数单位，
+    /// 避免切回标准内核时因 "1.5M" 这类非法值启动崩溃。
+    func normalizedSpeedLimit(_ raw: String, allowDecimal: Bool = true) -> String? {
         let value = raw.trimmingCharacters(in: .whitespaces)
         guard !value.isEmpty, value != "0" else { return nil }
         if value.range(of: "^[0-9]+$", options: .regularExpression) != nil {
             return "\(value)K"
         }
-        return value
+        if allowDecimal {
+            return value
+        }
+        return normalizedIntegerSpeedLimit(from: value)
+    }
+
+    /// 将带单位（可含小数）的限速换算为标准 aria2c 可接受的整数单位写法。
+    ///
+    /// 例：`1.5M` → `1536K`，`0.5G` → `512M`，`1.5K` → `1536`；无法识别或数值 <= 0 时返回 nil。
+    private func normalizedIntegerSpeedLimit(from value: String) -> String? {
+        guard let unitCharacter = value.last,
+              let unit = SpeedLimitUnit(character: unitCharacter),
+              let amount = Double(value.dropLast()),
+              amount > 0
+        else { return nil }
+
+        let totalBytes = (amount * Double(unit.bytesPerUnit)).rounded()
+        guard totalBytes > 0 else { return nil }
+        let scaled = Int64(totalBytes)
+
+        // 取仍能整除的最大单位，保证输出结果为纯整数（不带小数点）。
+        for candidate in SpeedLimitUnit.allCases where scaled % candidate.bytesPerUnit == 0 {
+            return "\(scaled / candidate.bytesPerUnit)\(candidate.suffix)"
+        }
+        // 非整 KB 的极小数值：标准 aria2c 最小粒度即为字节，直接输出整数。
+        return "\(scaled)"
     }
 
     func resolveBinaryURL(settings: SettingsStore) -> URL? {
@@ -338,12 +385,7 @@ class EngineManager: ObservableObject {
             return bundleBin
         }
         let currentDir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-#if arch(arm64)
-        let archFolder = "arm64"
-#else
-        let archFolder = "x64"
-#endif
-        return currentDir.appendingPathComponent("extra/darwin/\(archFolder)/engine/aria2c")
+        return currentDir.appendingPathComponent("extra/darwin/arm64/engine/aria2c")
     }
 
     private func bundledAria2NextBinaryURL() -> URL? {
@@ -351,12 +393,7 @@ class EngineManager: ObservableObject {
             return bundleBin
         }
         let currentDir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-#if arch(arm64)
-        let archFolder = "arm64"
-#else
-        let archFolder = "x64"
-#endif
-        return currentDir.appendingPathComponent("extra/darwin/\(archFolder)/engine/aria2-next")
+        return currentDir.appendingPathComponent("extra/darwin/arm64/engine/aria2-next")
     }
 
     private func commandLineBinaryURL() -> URL? {
@@ -404,7 +441,9 @@ class EngineManager: ObservableObject {
 
                 let data = pipe.fileHandleForReading.readDataToEndOfFile()
                 if let output = String(data: data, encoding: .utf8) {
-                    let isAria2Next = output.contains("Aria2 Next")
+                    // 兼容 v3.1.5 的 "aria2-next version 3.1.5" 与 v2.x 的 "Aria2 Next 2.6.4"
+                    let isAria2Next = output.localizedCaseInsensitiveContains("aria2-next")
+                        || output.localizedCaseInsensitiveContains("aria2 next")
                     if !isAria2Next {
                         print("[Engine] Binary verification failed: expected Aria2 Next but got different version")
                         print("[Engine] Version output: \(output.prefix(200))")
@@ -446,6 +485,43 @@ class EngineManager: ObservableObject {
         try? pkill.run()
         pkill.waitUntilExit()
         usleep(200_000)
+    }
+}
+
+/// aria2 限速单位，用于在标准内核下把带小数的限速换算为整数单位。
+/// `allCases` 顺序为从大到小，便于优先选取最大可整除单位。
+enum SpeedLimitUnit: CaseIterable {
+    case gigabyte
+    case megabyte
+    case kilobyte
+
+    init?(character: Character) {
+        switch character {
+        case "g", "G":
+            self = .gigabyte
+        case "m", "M":
+            self = .megabyte
+        case "k", "K":
+            self = .kilobyte
+        default:
+            return nil
+        }
+    }
+
+    var suffix: String {
+        switch self {
+        case .gigabyte: "G"
+        case .megabyte: "M"
+        case .kilobyte: "K"
+        }
+    }
+
+    var bytesPerUnit: Int64 {
+        switch self {
+        case .gigabyte: 1024 * 1024 * 1024
+        case .megabyte: 1024 * 1024
+        case .kilobyte: 1024
+        }
     }
 }
 

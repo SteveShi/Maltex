@@ -9,15 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'macOS runner label'
+        description: 'macOS runner label (Apple Silicon)'
         type: choice
-        default: 'macos-26-intel'
+        default: 'macos-26'
         options:
-          - macos-26-intel
-          - xcode-27
           - macos-26
+          - xcode-27
           - macos-15
-          - macos-15-intel
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -65,7 +63,7 @@ jobs:
     name: Build and Release
     needs: inspect
     if: needs.inspect.outputs.skipped != 'true'
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     permissions:
       contents: write
 
@@ -116,28 +114,6 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             -skipPackageUpdates
 
-      - name: Build Intel (x86_64) App
-        run: |
-          VERSION_CLEAN=${{ env.VERSION }}
-          xcodebuild build \
-            -scheme Maltex \
-            -destination "generic/platform=macOS" \
-            -configuration Release \
-            -derivedDataPath ./DerivedData/x86_64 \
-            MARKETING_VERSION=$VERSION_CLEAN \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            DEBUG_INFORMATION_FORMAT=dwarf \
-            ENABLE_APP_INTENTS_METADATA_EXTRACTION=NO \
-            ONLY_ACTIVE_ARCH=NO \
-            ARCHS=x86_64 \
-            MACOSX_DEPLOYMENT_TARGET=14.0 \
-            SWIFT_STRICT_CONCURRENCY=minimal \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            -skipPackageUpdates
-
       - name: Package arm64 App
         run: |
           mkdir -p Build/arm64/Maltex.app
@@ -152,77 +128,12 @@ jobs:
           # Ad-hoc sign arm64 app deeply
           codesign --force --deep --sign - --options=runtime --entitlements Maltex/Maltex.entitlements Build/arm64/Maltex.app
 
-      - name: Package x86_64 App
-        run: |
-          mkdir -p Build/x86_64/Maltex.app
-          cp -R ./DerivedData/x86_64/Build/Products/Release/Maltex.app/ Build/x86_64/Maltex.app/
-          
-          # Replace with genuine x86_64 bundled engine binaries
-          cp extra/darwin/x64/engine/aria2c Build/x86_64/Maltex.app/Contents/Resources/aria2c
-          cp extra/darwin/x64/engine/aria2-next Build/x86_64/Maltex.app/Contents/Resources/aria2-next
-          cp extra/darwin/x64/engine/aria2.conf Build/x86_64/Maltex.app/Contents/Resources/aria2.conf
-          chmod +x Build/x86_64/Maltex.app/Contents/Resources/aria2c Build/x86_64/Maltex.app/Contents/Resources/aria2-next
-          
-          # Ad-hoc sign x86_64 app deeply
-          codesign --force --deep --sign - --options=runtime --entitlements Maltex/Maltex.entitlements Build/x86_64/Maltex.app
-
-      - name: Package Universal App
-        run: |
-          mkdir -p Build/Universal/Maltex.app
-          cp -R ./DerivedData/arm64/Build/Products/Release/Maltex.app/ Build/Universal/Maltex.app/
-          
-          # Merge main executables into universal
-          lipo -create \
-            DerivedData/arm64/Build/Products/Release/Maltex.app/Contents/MacOS/Maltex \
-            DerivedData/x86_64/Build/Products/Release/Maltex.app/Contents/MacOS/Maltex \
-            -output Build/Universal/Maltex.app/Contents/MacOS/Maltex
-          
-          # Merge Safari extension into universal
-          lipo -create \
-            "DerivedData/arm64/Build/Products/Release/Maltex.app/Contents/PlugIns/Maltex Extension.appex/Contents/MacOS/Maltex Extension" \
-            "DerivedData/x86_64/Build/Products/Release/Maltex.app/Contents/PlugIns/Maltex Extension.appex/Contents/MacOS/Maltex Extension" \
-            -output "Build/Universal/Maltex.app/Contents/PlugIns/Maltex Extension.appex/Contents/MacOS/Maltex Extension"
-          
-          # Merge aria2c and aria2-next into universal
-          lipo -create \
-            extra/darwin/arm64/engine/aria2c \
-            extra/darwin/x64/engine/aria2c \
-            -output Build/Universal/Maltex.app/Contents/Resources/aria2c
-            
-          lipo -create \
-            extra/darwin/arm64/engine/aria2-next \
-            extra/darwin/x64/engine/aria2-next \
-            -output Build/Universal/Maltex.app/Contents/Resources/aria2-next
-            
-          cp extra/darwin/arm64/engine/aria2.conf Build/Universal/Maltex.app/Contents/Resources/aria2.conf
-          chmod +x Build/Universal/Maltex.app/Contents/Resources/aria2c Build/Universal/Maltex.app/Contents/Resources/aria2-next
-          
-          # Ad-hoc sign Universal app deeply
-          codesign --force --deep --sign - --options=runtime --entitlements Maltex/Maltex.entitlements Build/Universal/Maltex.app
-
       - name: Create DMGs and ZIPs
         id: create_assets
         run: |
           VERSION=${{ env.VERSION }}
-          
-          # 1. Universal ZIP & DMG
-          cd Build/Universal
-          zip -qy -r "../../Maltex-${VERSION}-universal.zip" "Maltex.app"
-          cd -
 
-          create-dmg \
-            --volname "Maltex Installer (Universal)" \
-            --volicon "Maltex/Assets.xcassets/AppIcon.appiconset/icon.png" \
-            --window-pos 200 120 \
-            --window-size 800 400 \
-            --icon-size 100 \
-            --icon "Maltex.app" 200 190 \
-            --hide-extension "Maltex.app" \
-            --app-drop-link 600 185 \
-            "Maltex-${VERSION}-universal.dmg" \
-            "Build/Universal/Maltex.app"
-
-          # 2. arm64 ZIP & DMG
+          # arm64 ZIP & DMG (Apple Silicon only)
           cd Build/arm64
           zip -qy -r "../../Maltex-${VERSION}-arm64.zip" "Maltex.app"
           cd -
@@ -238,23 +149,6 @@ jobs:
             --app-drop-link 600 185 \
             "Maltex-${VERSION}-arm64.dmg" \
             "Build/arm64/Maltex.app"
-
-          # 3. x86_64 ZIP & DMG
-          cd Build/x86_64
-          zip -qy -r "../../Maltex-${VERSION}-x86_64.zip" "Maltex.app"
-          cd -
-
-          create-dmg \
-            --volname "Maltex Installer (Intel)" \
-            --volicon "Maltex/Assets.xcassets/AppIcon.appiconset/icon.png" \
-            --window-pos 200 120 \
-            --window-size 800 400 \
-            --icon-size 100 \
-            --icon "Maltex.app" 200 190 \
-            --hide-extension "Maltex.app" \
-            --app-drop-link 600 185 \
-            "Maltex-${VERSION}-x86_64.dmg" \
-            "Build/x86_64/Maltex.app"
 
       - name: Extract Release Notes (en & zh)
         run: |
@@ -289,7 +183,7 @@ jobs:
           fi
 
           mkdir -p deploy
-          cp "$GITHUB_WORKSPACE/Maltex-${VERSION}-universal.zip" deploy/
+          cp "$GITHUB_WORKSPACE/Maltex-${VERSION}-arm64.zip" deploy/
           cp release_notes_en.md "deploy/release_notes_en.md"
           cp release_notes_zh.md "deploy/release_notes_zh.md"
           cp release_notes_en.md "deploy/release_notes.md"
@@ -304,10 +198,21 @@ jobs:
             mv deploy/appcast.xml .
             sed -i.bak '/<description>/d' appcast.xml
             sed -i.bak '/<sparkle:releaseNotesLink>/d' appcast.xml
+
+            if ! grep -q "<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>" appcast.xml; then
+              echo "ERROR: appcast.xml is missing <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>!"
+              cat appcast.xml
+              exit 1
+            fi
             
             EN_LINK="https://github.com/SteveShi/Maltex/releases/download/${{ env.VERSION_TAG }}/release_notes_en.md"
             ZH_LINK="https://github.com/SteveShi/Maltex/releases/download/${{ env.VERSION_TAG }}/release_notes_zh.md"
+            RELEASE_LINK="https://github.com/SteveShi/Maltex/releases/tag/${{ env.VERSION_TAG }}"
             
+            if ! grep -q "<link>" appcast.xml; then
+              sed -i.bak "/<enclosure/i\\
+              <link>$RELEASE_LINK</link>" appcast.xml
+            fi
             sed -i.bak "/<enclosure/i\\
             <sparkle:releaseNotesLink xml:lang=\"en\">$EN_LINK</sparkle:releaseNotesLink>" appcast.xml
             sed -i.bak "/<enclosure/i\\
@@ -328,12 +233,8 @@ jobs:
           prerelease: false
           body_path: release_notes.md
           files: |
-            Maltex-*-universal.zip
-            Maltex-*-universal.dmg
             Maltex-*-arm64.zip
             Maltex-*-arm64.dmg
-            Maltex-*-x86_64.zip
-            Maltex-*-x86_64.dmg
             release_notes_en.md
             release_notes_zh.md
             appcast.xml
@@ -346,13 +247,12 @@ jobs:
         run: |
           VERSION="${{ env.VERSION }}"
           ARM64_SHA=$(shasum -a 256 "Maltex-${VERSION}-arm64.dmg" | awk '{print $1}')
-          X86_SHA=$(shasum -a 256 "Maltex-${VERSION}-x86_64.dmg" | awk '{print $1}')
           
           git clone https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/SteveShi/homebrew-tap.git tap-repo
           cd tap-repo
           
           sed -i '' "s/version \".*\"/version \"$VERSION\"/" Casks/maltex.rb
-          sed -i '' "s/sha256 arm:.*intel:.*/sha256 arm: \"$ARM64_SHA\", intel: \"$X86_SHA\"/" Casks/maltex.rb || sed -i '' "s/sha256 \".*\"/sha256 \"$ARM64_SHA\"/" Casks/maltex.rb
+          sed -i '' "s/sha256 arm:.*intel:.*/sha256 \"$ARM64_SHA\"/" Casks/maltex.rb || sed -i '' "s/sha256 \".*\"/sha256 \"$ARM64_SHA\"/" Casks/maltex.rb
           
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

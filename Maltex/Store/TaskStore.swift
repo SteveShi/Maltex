@@ -11,7 +11,7 @@ import UserNotifications
 
 /// Standard JSON-RPC 2.0 response wrapper. The `id` field is decoded permissively
 /// because the spec allows string / number / null.
-struct Aria2Response<T: Codable>: Codable {
+struct Aria2Response<T: Decodable>: Decodable {
     let id: AnyCodable?
     let jsonrpc: String
     let result: T?
@@ -37,6 +37,35 @@ struct DuplicateDownloadInfo: Identifiable {
     }
 }
 
+/// aria2-next 扩展 RPC（`aria2.*`）的调用错误。
+enum ExtensionRPCError: LocalizedError, Sendable {
+    /// 引擎未运行，无法发起扩展 RPC。
+    case engineNotRunning
+    /// 当前内核不支持该扩展能力。
+    case unsupportedByEngine
+    /// RPC 地址无效。
+    case invalidURL
+    /// HTTP 响应无效或无法解码。
+    case invalidResponse
+    /// 引擎返回的 JSON-RPC 错误。
+    case rpcError(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .engineNotRunning:
+            return String(localized: "引擎未运行")
+        case .unsupportedByEngine:
+            return String(localized: "当前下载引擎不支持该操作")
+        case .invalidURL:
+            return String(localized: "RPC 地址无效")
+        case .invalidResponse:
+            return String(localized: "RPC 响应无效")
+        case .rpcError(let message):
+            return message
+        }
+    }
+}
+
 @MainActor
 class TaskStore: ObservableObject {
     @Published var tasks: [DownloadTask] = []
@@ -44,6 +73,8 @@ class TaskStore: ObservableObject {
     @Published var lastError: String?
     @Published var shouldPresentEngineError = false
     @Published var lastAddedGid: String?
+    /// 当前连接内核的能力快照；所有扩展能力（ED2K / HLS / BT 扩展操作 / 单 GID 磁力选文件）都以此为唯一判定依据。
+    @Published private(set) var engineCapabilities: EngineCapabilities = .standardFallback
 
     // Bug 1: 磁力链接元数据下载完成后，派生下载任务准备弹出确认弹窗的 GID
     @Published var pendingMagnetConfirmGid: String?
@@ -52,6 +83,8 @@ class TaskStore: ObservableObject {
 
     // Bug 1: 正在等待元数据下载的磁力链接元数据任务 GID 集合
     private var pendingMagnetMetadataGids: Set<String> = []
+    // aria2-next v3 单 GID 磁力选文件：已弹出过确认弹窗的 GID，避免重复提示
+    private var promptedMagnetSelectionGids: Set<String> = []
 
     /// 当前所有正在下载任务的实时下载速度之和（字节/秒），用于 Dock 图标等聚合展示。
     var totalDownloadSpeed: Int64 {
@@ -98,6 +131,8 @@ class TaskStore: ObservableObject {
             host: actualHost,
             port: UInt16(actualPort),
             token: actualSecret.isEmpty ? nil : actualSecret)
+        // 连接建立前按二进制来源做保守预判，握手成功后由 RPC 探测结果覆盖。
+        self.engineCapabilities = .fallback(for: SettingsStore().aria2BinarySource)
 
         loadTaskDates()
         startPolling()
@@ -127,6 +162,8 @@ class TaskStore: ObservableObject {
         isConnected = false
         lastError = nil
         shouldPresentEngineError = false
+        // 重启前先退回按二进制来源的保守能力预判，避免沿用上一个内核的能力。
+        engineCapabilities = .fallback(for: settings.aria2BinarySource)
         EngineManager.shared.start(settings: settings)
 
         let ready = await waitForConfiguredRPC(settings: settings, timeout: 6)
@@ -163,7 +200,8 @@ class TaskStore: ObservableObject {
     private func waitForConfiguredRPC(settings: SettingsStore, timeout: TimeInterval) async -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
-            if await isConfiguredRPCReady(settings: settings) {
+            if let capabilities = await probeConfiguredRPC(settings: settings) {
+                self.engineCapabilities = capabilities
                 return true
             }
 
@@ -177,11 +215,15 @@ class TaskStore: ObservableObject {
         return false
     }
 
-    private func isConfiguredRPCReady(settings: SettingsStore) async -> Bool {
+    /// 用 `aria2.getVersion` 探测当前配置的 RPC，并据此握手出内核能力快照。
+    ///
+    /// 必须同时满足 HTTP 200、可解码的 JSON-RPC 响应且无 `error`，才视为握手成功；
+    /// 任何一步失败都返回 nil，让调用方继续轮询或退回保守能力预判。
+    private func probeConfiguredRPC(settings: SettingsStore) async -> EngineCapabilities? {
         let host = settings.rpcHost.isEmpty ? "127.0.0.1" : settings.rpcHost
         let scheme = settings.rpcSSL ? "https" : "http"
         guard let url = URL(string: "\(scheme)://\(host):\(settings.rpcPort)/jsonrpc") else {
-            return false
+            return nil
         }
 
         var request = URLRequest(url: url)
@@ -197,10 +239,16 @@ class TaskStore: ObservableObject {
         request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
 
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            return (response as? HTTPURLResponse)?.statusCode == 200
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+            guard let decoded = try? decoder.decode(
+                Aria2Response<EngineVersionResponse>.self, from: data),
+                decoded.error == nil,
+                let result = decoded.result
+            else { return nil }
+            return EngineCapabilities(from: result)
         } catch {
-            return false
+            return nil
         }
     }
 
@@ -211,6 +259,8 @@ class TaskStore: ObservableObject {
         lastError = nil
         shouldPresentEngineError = false
         isEngineBootstrapping = true
+        // 重启前先退回按二进制来源的保守能力预判，避免沿用上一个内核的能力。
+        engineCapabilities = .fallback(for: settings.aria2BinarySource)
         Task { @MainActor in
             let ready = await waitForConfiguredRPC(settings: settings, timeout: 6)
             isEngineBootstrapping = false
@@ -517,6 +567,24 @@ class TaskStore: ObservableObject {
             }
         }
 
+        // 3b. aria2-next v3 单 GID 磁力选文件：同一个 GID 上等待用户选择文件
+        if engineCapabilities.supportsSingleGIDMagnetSelection {
+            for task in currentEngineTasks
+            where task.bittorrent?.fileSelectionState == "awaiting"
+                && !task.files.isEmpty
+                && !promptedMagnetSelectionGids.contains(task.gid)
+            {
+                promptedMagnetSelectionGids.insert(task.gid)
+                pendingMagnetConfirmGid = task.gid
+            }
+
+            // 仅保留仍在引擎中且仍处于 awaiting 的 GID，避免重复弹窗
+            promptedMagnetSelectionGids = promptedMagnetSelectionGids.filter { gid in
+                guard let task = engineTasksMap[gid] else { return false }
+                return task.bittorrent?.fileSelectionState == "awaiting"
+            }
+        }
+
         // 2. Merge history tasks that are NOT in engine（从持久化映射回填时间）
         let engineGids = Set(engineTasksMap.keys)
         let historyTasksNotInEngine = historyStore.archivedTasks
@@ -624,7 +692,16 @@ class TaskStore: ObservableObject {
                 // 磁力链接不再传 pause=true（否则元数据无法下载），
                 // 改由 mergeTasks 在检测到派生任务后暂停并弹出确认弹窗。
                 let needsConfirm = isMagnet && !btAutoStart
-                await self.addSingleUri(uri, options: options, isMagnetPendingConfirm: needsConfirm)
+
+                var taskOptions = options
+                var pendingConfirm = needsConfirm
+                if needsConfirm && self.engineCapabilities.supportsSingleGIDMagnetSelection {
+                    // aria2-next v3：单 GID 磁力选文件，先只下载元数据并等待用户确认，
+                    // 不再依赖 belongsTo 派生任务机制。
+                    taskOptions["pause-metadata"] = "true"
+                    pendingConfirm = false
+                }
+                await self.addSingleUri(uri, options: taskOptions, isMagnetPendingConfirm: pendingConfirm)
             }
         }
     }
@@ -736,6 +813,18 @@ class TaskStore: ObservableObject {
 
     func resumeTasks(gids: Set<String>) {
         for gid in gids {
+            // 媒体流任务出错后需要走 aria2-next 的 retryMedia 才能恢复，而不是简单的 unpause。
+            if let task = tasks.first(where: { $0.gid == gid }),
+               task.media != nil,
+               task.status == .error,
+               engineCapabilities.supportsMediaDownloads
+            {
+                Task { @MainActor [weak self] in
+                    _ = await self?.retryMedia(gid: gid)
+                }
+                continue
+            }
+
             aria2.call(method: .unpause, params: [AnyEncodable(gid)]).response { [weak self] _ in
                 Task { @MainActor in self?.fetchTasks() }
             }
@@ -1109,5 +1198,174 @@ class TaskStore: ObservableObject {
             fetchTasks()
         }
         return success
+    }
+
+    // MARK: - aria2-next Extension RPC
+
+    private func callExtensionRPC<T: Decodable & Sendable>(
+        method: String,
+        params: [Any],
+        settings: SettingsStore = SettingsStore()
+    ) async -> Result<T, ExtensionRPCError> {
+        guard EngineManager.shared.isRunning else {
+            return .failure(.engineNotRunning)
+        }
+        let host = settings.rpcHost.isEmpty ? "127.0.0.1" : settings.rpcHost
+        let scheme = settings.rpcSSL ? "https" : "http"
+        guard let url = URL(string: "\(scheme)://\(host):\(settings.rpcPort)/jsonrpc") else {
+            return .failure(.invalidURL)
+        }
+
+        var fullParams = params
+        if !settings.rpcSecret.isEmpty {
+            fullParams.insert("token:\(settings.rpcSecret)", at: 0)
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let payload: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": "maltex-ext-\(UUID().uuidString)",
+            "method": method,
+            "params": fullParams,
+        ]
+        guard let body = try? JSONSerialization.data(withJSONObject: payload) else {
+            return .failure(.invalidResponse)
+        }
+        request.httpBody = body
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                return .failure(.invalidResponse)
+            }
+            let decoded = try decoder.decode(Aria2Response<T>.self, from: data)
+            if let rpcError = decoded.error {
+                return .failure(.rpcError(rpcError.message))
+            }
+            guard let result = decoded.result else {
+                return .failure(.invalidResponse)
+            }
+            return .success(result)
+        } catch {
+            return .failure(.invalidResponse)
+        }
+    }
+
+    private func presentExtensionError(_ error: ExtensionRPCError, actionPrefix: String) {
+        let message = error.localizedDescription
+        lastError = "\(actionPrefix): \(message)"
+        shouldPresentEngineError = true
+    }
+
+    func moveDownload(gid: String, to directory: String) async -> Bool {
+        guard engineCapabilities.supportsMoveDownload else {
+            presentExtensionError(.unsupportedByEngine, actionPrefix: String(localized: "移动下载目录失败"))
+            return false
+        }
+        let result: Result<String, ExtensionRPCError> = await callExtensionRPC(
+            method: "aria2.moveDownload",
+            params: [gid, directory]
+        )
+        switch result {
+        case .success:
+            fetchTasks()
+            return true
+        case .failure(let error):
+            presentExtensionError(error, actionPrefix: String(localized: "移动下载目录失败"))
+            return false
+        }
+    }
+
+    func forceBtAnnounce(gid: String) async -> Bool {
+        guard engineCapabilities.supportsBtExtendedActions else {
+            return false
+        }
+        let result: Result<String, ExtensionRPCError> = await callExtensionRPC(
+            method: "aria2.forceBtAnnounce",
+            params: [gid]
+        )
+        switch result {
+        case .success:
+            fetchTasks()
+            return true
+        case .failure(let error):
+            presentExtensionError(error, actionPrefix: String(localized: "重新汇报 Tracker 失败"))
+            return false
+        }
+    }
+
+    func forceBtRecheck(gid: String) async -> Bool {
+        guard engineCapabilities.supportsBtExtendedActions else {
+            return false
+        }
+        let result: Result<String, ExtensionRPCError> = await callExtensionRPC(
+            method: "aria2.forceBtRecheck",
+            params: [gid]
+        )
+        switch result {
+        case .success:
+            fetchTasks()
+            return true
+        case .failure(let error):
+            presentExtensionError(error, actionPrefix: String(localized: "校验文件完整性失败"))
+            return false
+        }
+    }
+
+    func updateFilePriority(
+        gid: String,
+        fileIndex: String,
+        priority: DownloadFile.FilePriority
+    ) async -> Bool {
+        guard engineCapabilities.supportsBtExtendedActions else {
+            return false
+        }
+        let success = await withCheckedContinuation { continuation in
+            changeOption(gid: gid, options: ["bt-file-priority": "\(fileIndex)=\(priority.rawValue)"]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        if success {
+            fetchTasks()
+        }
+        return success
+    }
+
+    func finishMedia(gid: String) async -> Bool {
+        guard engineCapabilities.supportsMediaDownloads else {
+            return false
+        }
+        let result: Result<String, ExtensionRPCError> = await callExtensionRPC(
+            method: "aria2.finishMedia",
+            params: [gid]
+        )
+        switch result {
+        case .success:
+            fetchTasks()
+            return true
+        case .failure(let error):
+            presentExtensionError(error, actionPrefix: String(localized: "结束录制失败"))
+            return false
+        }
+    }
+
+    func retryMedia(gid: String) async -> Bool {
+        guard engineCapabilities.supportsMediaDownloads else {
+            return false
+        }
+        let result: Result<String, ExtensionRPCError> = await callExtensionRPC(
+            method: "aria2.retryMedia",
+            params: [gid]
+        )
+        switch result {
+        case .success:
+            fetchTasks()
+            return true
+        case .failure(let error):
+            presentExtensionError(error, actionPrefix: String(localized: "重试媒体下载失败"))
+            return false
+        }
     }
 }

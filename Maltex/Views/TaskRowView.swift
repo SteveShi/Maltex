@@ -99,6 +99,11 @@ struct TaskRowView: View {
                 Label(errorDesc, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(isProminentSelection ? Color.white : Color.red)
                     .lineLimit(1)
+            } else if let mediaSummary = task.mediaProgressSummary {
+                Text(mediaSummary)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .layoutPriority(1)
             } else {
                 Text(
                     "\(ByteCountFormatterUtil.string(fromByteCount: task.completedLength)) / \(ByteCountFormatterUtil.string(fromByteCount: task.totalLength))"

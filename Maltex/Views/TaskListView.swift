@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct TaskListView: View {
@@ -283,6 +284,42 @@ struct TaskListView: View {
                 }
             }
 
+            // 以下扩展操作严格按内核能力隔离，标准 aria2c 下不出现任何入口。
+            if taskStore.engineCapabilities.supportsMoveDownload && task.canMoveDownload {
+                Button {
+                    moveDownloadDirectory(for: task)
+                } label: {
+                    Label(String(localized: "移动下载目录…"), systemImage: "folder.badge.gearshape")
+                }
+            }
+
+            if taskStore.engineCapabilities.supportsMediaDownloads && task.canFinishLiveMedia {
+                Button {
+                    Task { _ = await taskStore.finishMedia(gid: task.gid) }
+                } label: {
+                    Label(String(localized: "结束录制并保存"), systemImage: "stop.circle")
+                }
+            }
+
+            if taskStore.engineCapabilities.supportsBtExtendedActions
+                && task.isBitTorrent && task.status == .active
+            {
+                Button {
+                    Task { _ = await taskStore.forceBtAnnounce(gid: task.gid) }
+                } label: {
+                    Label(
+                        String(localized: "重新汇报 Tracker"),
+                        systemImage: "antenna.radiowaves.left.and.right"
+                    )
+                }
+
+                Button {
+                    Task { _ = await taskStore.forceBtRecheck(gid: task.gid) }
+                } label: {
+                    Label(String(localized: "校验文件完整性"), systemImage: "checkmark.shield")
+                }
+            }
+
             Divider()
 
             Button {
@@ -345,6 +382,23 @@ struct TaskListView: View {
             taskStore.pauseTasks(gids: [task.gid])
         } else {
             taskStore.resumeTasks(gids: [task.gid])
+        }
+    }
+
+    private func moveDownloadDirectory(for task: DownloadTask) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        if !task.dir.isEmpty {
+            panel.directoryURL = URL(fileURLWithPath: task.dir)
+        }
+        guard panel.runModal() == .OK, let targetURL = panel.url else { return }
+        let targetPath = targetURL.path
+        guard targetPath != task.dir else { return }
+        Task {
+            _ = await taskStore.moveDownload(gid: task.gid, to: targetPath)
         }
     }
 

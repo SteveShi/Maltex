@@ -10,6 +10,8 @@ struct PeerInfo: Identifiable, Codable, Hashable, Sendable {
     let downloadSpeed: Int64
     let uploadSpeed: Int64
     let seeder: Bool
+    /// aria2-next v3 直接提供的客户端名称，标准 aria2c 不返回该字段。
+    let peerClientName: String?
 
     var id: String { "\(ip):\(port)" }
 
@@ -18,7 +20,10 @@ struct PeerInfo: Identifiable, Codable, Hashable, Sendable {
     }
 
     var parsedClientName: String? {
-        PeerIDParser.parse(percentEncodedPeerId: peerId)
+        if let name = peerClientName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            return name
+        }
+        return PeerIDParser.parse(percentEncodedPeerId: peerId)
     }
 
     init(
@@ -30,7 +35,8 @@ struct PeerInfo: Identifiable, Codable, Hashable, Sendable {
         peerChoking: Bool,
         downloadSpeed: Int64,
         uploadSpeed: Int64,
-        seeder: Bool
+        seeder: Bool,
+        peerClientName: String? = nil
     ) {
         self.peerId = peerId
         self.ip = ip
@@ -41,10 +47,12 @@ struct PeerInfo: Identifiable, Codable, Hashable, Sendable {
         self.downloadSpeed = downloadSpeed
         self.uploadSpeed = uploadSpeed
         self.seeder = seeder
+        self.peerClientName = peerClientName
     }
 
     enum CodingKeys: String, CodingKey {
         case peerId, ip, port, bitfield, amChoking, peerChoking, downloadSpeed, uploadSpeed, seeder
+        case peerClientName
     }
 
     init(from decoder: Decoder) throws {
@@ -64,6 +72,7 @@ struct PeerInfo: Identifiable, Codable, Hashable, Sendable {
         amChoking = Self.decodeBool(from: container, forKey: .amChoking)
         peerChoking = Self.decodeBool(from: container, forKey: .peerChoking)
         seeder = Self.decodeBool(from: container, forKey: .seeder)
+        peerClientName = try? container.decodeIfPresent(String.self, forKey: .peerClientName)
     }
 
     private static func decodeInt64(

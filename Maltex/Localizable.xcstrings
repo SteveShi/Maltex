@@ -69,6 +69,40 @@
         }
       }
     },
+    "0 为不限；支持 K/M/G 与小数（如 1.5M）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 for unlimited; supports K/M/G and decimals (e.g. 1.5M)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 为不限；支持 K/M/G 与小数（如 1.5M）"
+          }
+        }
+      }
+    },
+    "0 为不限；支持整数 K/M（如 512K、2M）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 for unlimited; supports integer K/M (e.g. 512K, 2M)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 为不限；支持整数 K/M（如 512K、2M）"
+          }
+        }
+      }
+    },
     "Aria2": {
       "extractionState": "manual",
       "localizations": {
@@ -255,6 +289,23 @@
         }
       }
     },
+    "BT 扩展": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BT Extensions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BT 扩展"
+          }
+        }
+      }
+    },
     "BT 监听端口": {
       "extractionState": "manual",
       "localizations": {
@@ -357,6 +408,23 @@
         }
       }
     },
+    "ED2K / 迅雷 / HLS / DASH 链接需要实验内核 aria2-next，当前为标准内核，添加后会下载失败或仅下载索引文件。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ED2K / Thunder / HLS / DASH links require the experimental aria2-next engine. Adding them on the standard engine will fail or only download the playlist file."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ED2K / 迅雷 / HLS / DASH 链接需要实验内核 aria2-next，当前为标准内核，添加后会下载失败或仅下载索引文件。"
+          }
+        }
+      }
+    },
     "ED2K / 迅雷链接需要实验内核 aria2-next，当前为标准内核，添加后会下载失败。": {
       "localizations": {
         "en": {
@@ -414,6 +482,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Info Hash"
+          }
+        }
+      }
+    },
+    "InfoHash v2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "InfoHash v2"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "InfoHash v2"
           }
         }
       }
@@ -520,6 +605,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "RPC 任务获取超时"
+          }
+        }
+      }
+    },
+    "RPC 响应无效": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid RPC response"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPC 响应无效"
+          }
+        }
+      }
+    },
+    "RPC 地址无效": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid RPC URL"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPC 地址无效"
           }
         }
       }
@@ -657,6 +776,40 @@
         }
       }
     },
+    "aria2-next v3 已移除 RPC TLS，建议关闭": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aria2-next v3 removed RPC TLS; disabling HTTPS is recommended"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aria2-next v3 已移除 RPC TLS，建议关闭"
+          }
+        }
+      }
+    },
+    "aria2-next v3.1.5 与双内核严格隔离": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aria2-next v3.1.5 & Strict Engine Isolation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aria2-next v3.1.5 与双内核严格隔离"
+          }
+        }
+      }
+    },
     "auto 使用环境变量，direct 禁用代理，manual 仅使用本页代理配置": {
       "extractionState": "manual",
       "localizations": {
@@ -782,6 +935,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overall Download Limit"
+          }
+        }
+      }
+    },
+    "下载中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载中"
           }
         }
       }
@@ -1740,6 +1910,23 @@
         }
       }
     },
+    "全面聚焦 Apple Silicon（arm64），从源码重编零第三方依赖的 aria2c 1.37.0 并将单服务器最大连接数解锁至 128，双内核一致支持。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focused exclusively on Apple Silicon (arm64) with a self-contained source-compiled aria2c 1.37.0 unlocking up to 128 connections per server across both engines."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面聚焦 Apple Silicon（arm64），从源码重编零第三方依赖的 aria2c 1.37.0 并将单服务器最大连接数解锁至 128，双内核一致支持。"
+          }
+        }
+      }
+    },
     "共 %@ 个 Tracker": {
       "localizations": {
         "en": {
@@ -1791,6 +1978,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "About & Licenses"
+          }
+        }
+      }
+    },
+    "关闭 HTTPS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable HTTPS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 HTTPS"
           }
         }
       }
@@ -1904,6 +2108,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "内核正常"
+          }
+        }
+      }
+    },
+    "内核能力": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine Capabilities"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内核能力"
           }
         }
       }
@@ -2186,6 +2407,23 @@
         }
       }
     },
+    "升级实验内核至重写核心 v3.1.5，接入移动下载目录、单 GID 磁力选文件、BT 单文件优先级/重汇报/重校验与原生 HLS/DASH 媒体下载，并基于运行时探测严格隔离双内核参数与设置。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgraded the experimental engine to rewritten v3.1.5 with move download folder, single-GID magnet selection, BT file priority/re-announce/recheck, and native HLS/DASH support—strictly isolated from standard aria2c via runtime capability detection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级实验内核至重写核心 v3.1.5，接入移动下载目录、单 GID 磁力选文件、BT 单文件优先级/重汇报/重校验与原生 HLS/DASH 媒体下载，并基于运行时探测严格隔离双内核参数与设置。"
+          }
+        }
+      }
+    },
     "协议": {
       "extractionState": "manual",
       "localizations": {
@@ -2438,6 +2676,23 @@
         }
       }
     },
+    "同时用于 DHT 与 uTP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also used for DHT and uTP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同时用于 DHT 与 uTP"
+          }
+        }
+      }
+    },
     "同步 Tracker": {
       "extractionState": "manual",
       "localizations": {
@@ -2578,6 +2833,23 @@
         }
       }
     },
+    "在「常规设置」新增「跟随系统 / 浅色 / 深色」即时切换，并优化设置卡片在浅色模式下的层次与可读性。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch instantly between System, Light, and Dark appearances in General Preferences, with refined Light-mode card contrast."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「常规设置」新增「跟随系统 / 浅色 / 深色」即时切换，并优化设置卡片在浅色模式下的层次与可读性。"
+          }
+        }
+      }
+    },
     "在列表中选择一个下载任务以查看详情。": {
       "extractionState": "manual",
       "localizations": {
@@ -2658,6 +2930,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制 Info Hash"
+          }
+        }
+      }
+    },
+    "复制 InfoHash v2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy InfoHash v2"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 InfoHash v2"
           }
         }
       }
@@ -2778,6 +3067,23 @@
         }
       }
     },
+    "外观模式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观模式"
+          }
+        }
+      }
+    },
     "多文件": {
       "extractionState": "manual",
       "localizations": {
@@ -2802,6 +3108,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Size"
+          }
+        }
+      }
+    },
+    "媒体流信息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media Stream Info"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体流信息"
+          }
+        }
+      }
+    },
+    "媒体状态": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media State"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体状态"
           }
         }
       }
@@ -2981,6 +3321,23 @@
         }
       }
     },
+    "已下载大小": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded Size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载大小"
+          }
+        }
+      }
+    },
     "已修改文件选择": {
       "extractionState": "manual",
       "localizations": {
@@ -3065,6 +3422,23 @@
         }
       }
     },
+    "已汇报": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announced"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已汇报"
+          }
+        }
+      }
+    },
     "已移除": {
       "extractionState": "manual",
       "localizations": {
@@ -3072,6 +3446,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Removed"
+          }
+        }
+      }
+    },
+    "已触发校验": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recheck Started"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已触发校验"
           }
         }
       }
@@ -3290,6 +3681,23 @@
         }
       }
     },
+    "引擎未运行": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine is not running"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引擎未运行"
+          }
+        }
+      }
+    },
     "引擎连接失败: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3353,6 +3761,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Force BT Encryption"
+          }
+        }
+      }
+    },
+    "强制 BT 加密（--bt-encryption=required）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force BT Encryption (--bt-encryption=required)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强制 BT 加密（--bt-encryption=required）"
+          }
+        }
+      }
+    },
+    "当前下载引擎不支持该操作": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current download engine does not support this operation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前下载引擎不支持该操作"
           }
         }
       }
@@ -3587,6 +4029,23 @@
         }
       }
     },
+    "探测到内核版本": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected Engine Version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "探测到内核版本"
+          }
+        }
+      }
+    },
     "探索全新优化与核心改进": {
       "extractionState": "manual",
       "localizations": {
@@ -3651,6 +4110,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索文件名"
+          }
+        }
+      }
+    },
+    "操作失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operation failed. Please try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作失败，请稍后重试"
           }
         }
       }
@@ -3992,6 +4468,40 @@
         }
       }
     },
+    "时长进度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration Progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长进度"
+          }
+        }
+      }
+    },
+    "是": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是"
+          }
+        }
+      }
+    },
     "显示主窗口": {
       "extractionState": "manual",
       "localizations": {
@@ -4318,6 +4828,23 @@
         }
       }
     },
+    "更新文件优先级失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to update file priority. Please try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新文件优先级失败，请稍后重试"
+          }
+        }
+      }
+    },
     "最大下载结果": {
       "extractionState": "manual",
       "localizations": {
@@ -4410,6 +4937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近状态"
+          }
+        }
+      }
+    },
+    "最高": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高"
           }
         }
       }
@@ -4548,6 +5092,74 @@
         }
       }
     },
+    "标准兼容": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard Compatible"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准兼容"
+          }
+        }
+      }
+    },
+    "校验完整性": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recheck Integrity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校验完整性"
+          }
+        }
+      }
+    },
+    "校验文件完整性": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify File Integrity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校验文件完整性"
+          }
+        }
+      }
+    },
+    "校验文件完整性失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to verify file integrity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校验文件完整性失败"
+          }
+        }
+      }
+    },
     "校验证书": {
       "extractionState": "manual",
       "localizations": {
@@ -4595,6 +5207,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "概览"
+          }
+        }
+      }
+    },
+    "模式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模式"
           }
         }
       }
@@ -4701,6 +5330,23 @@
         }
       }
     },
+    "欢迎使用 Maltex 1.2.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.6"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.6"
+          }
+        }
+      }
+    },
     "正在上传": {
       "extractionState": "manual",
       "localizations": {
@@ -4753,6 +5399,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待任务元数据解析完成。"
+          }
+        }
+      }
+    },
+    "正在结束录制": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finishing Recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在结束录制"
           }
         }
       }
@@ -4819,6 +5482,40 @@
         }
       }
     },
+    "正在重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrying"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重试"
+          }
+        }
+      }
+    },
+    "正常": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
+          }
+        }
+      }
+    },
     "每个服务器开启的最大线程数": {
       "extractionState": "manual",
       "localizations": {
@@ -4830,6 +5527,23 @@
         }
       }
     },
+    "每个服务器开启的最大线程数（最高 128）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum threads per server (up to 128)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个服务器开启的最大线程数（最高 128）"
+          }
+        }
+      }
+    },
     "每行输入一个 Tracker 地址": {
       "extractionState": "manual",
       "localizations": {
@@ -4837,6 +5551,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter one tracker URL per line"
+          }
+        }
+      }
+    },
+    "每行输入一个 aria2-next 参数，例如 --summary-interval=0": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter one aria2-next argument per line, e.g. --summary-interval=0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行输入一个 aria2-next 参数，例如 --summary-interval=0"
           }
         }
       }
@@ -4871,6 +5602,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "活跃服务器 (%lld)"
+          }
+        }
+      }
+    },
+    "浅色": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色"
+          }
+        }
+      }
+    },
+    "深色": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        }
+      }
+    },
+    "深色与浅色外观模式切换": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light & Dark Appearance Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色与浅色外观模式切换"
           }
         }
       }
@@ -4927,6 +5709,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击上方“+”按钮或拖入 .torrent 文件开始下载"
+          }
+        }
+      }
+    },
+    "点播": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VOD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点播"
           }
         }
       }
@@ -5011,6 +5810,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listen Port"
+          }
+        }
+      }
+    },
+    "直播": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直播"
           }
         }
       }
@@ -5150,6 +5966,23 @@
         }
       }
     },
+    "私有种子": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private Torrent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私有种子"
+          }
+        }
+      }
+    },
     "种子内置": {
       "extractionState": "manual",
       "localizations": {
@@ -5214,6 +6047,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "秒"
+          }
+        }
+      }
+    },
+    "移动下载目录…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Download Folder…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动下载目录…"
+          }
+        }
+      }
+    },
+    "移动下载目录失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to move download directory"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动下载目录失败"
+          }
+        }
+      }
+    },
+    "移动下载目录失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to move download directory. Please try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动下载目录失败，请稍后重试"
+          }
+        }
+      }
+    },
+    "移动中…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动中…"
+          }
+        }
+      }
+    },
+    "移动目录": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动目录"
+          }
+        }
+      }
+    },
+    "移动目录…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Folder…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动目录…"
           }
         }
       }
@@ -5301,6 +6236,57 @@
         }
       }
     },
+    "等待中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待中"
+          }
+        }
+      }
+    },
+    "纯 Apple Silicon 与 128 线程解锁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure Apple Silicon & 128 Connections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯 Apple Silicon 与 128 线程解锁"
+          }
+        }
+      }
+    },
+    "纯 Apple Silicon 双内核升级、128 线程与外观模式切换": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure Apple Silicon dual-engine upgrade, 128 connections, and Appearance Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯 Apple Silicon 双内核升级、128 线程与外观模式切换"
+          }
+        }
+      }
+    },
     "纯数字按 KB/s": {
       "localizations": {
         "en": {
@@ -5330,6 +6316,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "终端日志级别"
+          }
+        }
+      }
+    },
+    "结束录制失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to finish live recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束录制失败"
+          }
+        }
+      }
+    },
+    "结束录制失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to finish recording. Please try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束录制失败，请稍后重试"
+          }
+        }
+      }
+    },
+    "结束录制并保存": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish Recording & Save"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束录制并保存"
           }
         }
       }
@@ -5546,6 +6583,40 @@
         }
       }
     },
+    "跟随系统": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "跳过": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        }
+      }
+    },
     "身份验证": {
       "extractionState": "manual",
       "localizations": {
@@ -5619,6 +6690,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷)"
+          }
+        }
+      }
+    },
+    "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷/HLS/DASH)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter download links (HTTP/HTTPS/Magnet/ED2K/Thunder/HLS/DASH)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷/HLS/DASH)"
           }
         }
       }
@@ -5853,6 +6941,23 @@
         }
       }
     },
+    "选择": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择"
+          }
+        }
+      }
+    },
     "选择...": {
       "extractionState": "manual",
       "localizations": {
@@ -5993,6 +7098,57 @@
         }
       }
     },
+    "重新汇报": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-announce"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新汇报"
+          }
+        }
+      }
+    },
+    "重新汇报 Tracker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force Tracker Announce"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新汇报 Tracker"
+          }
+        }
+      }
+    },
+    "重新汇报 Tracker 失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to announce to trackers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新汇报 Tracker 失败"
+          }
+        }
+      }
+    },
     "重构侧边栏底部状态呈现，采用极简圆点与状态文案，告别空间拥挤与文字折行。": {
       "extractionState": "manual",
       "localizations": {
@@ -6017,6 +7173,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retry"
+          }
+        }
+      }
+    },
+    "重试媒体下载": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Media Download"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试媒体下载"
+          }
+        }
+      }
+    },
+    "重试媒体下载失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to retry media download"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试媒体下载失败"
+          }
+        }
+      }
+    },
+    "重试媒体下载失败，请稍后重试": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to retry media download. Please try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试媒体下载失败，请稍后重试"
           }
         }
       }
@@ -6157,6 +7364,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Presets"
+          }
+        }
+      }
+    },
+    "高": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高"
           }
         }
       }

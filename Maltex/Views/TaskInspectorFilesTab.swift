@@ -3,11 +3,19 @@ import SwiftUI
 struct InspectorFilesTab: View {
     let task: DownloadTask
     let onUpdateSelectedFiles: (String, Set<String>) async -> Bool
+    var supportsFilePriority: Bool = false
+    var onUpdateFilePriority: ((String, String, DownloadFile.FilePriority) async -> Bool)? = nil
 
     @State private var searchText = ""
     @State private var draftSelectedIndices: Set<String> = []
     @State private var isApplyingSelection = false
     @State private var applyError: String?
+    @State private var updatingPriorityFileIndex: String?
+
+    private var canEditFilePriority: Bool {
+        supportsFilePriority
+            && (task.status == .active || task.status == .waiting || task.status == .paused)
+    }
 
     private var currentSelectedIndices: Set<String> {
         Set(task.files.filter(\.isSelected).map(\.index))
@@ -103,7 +111,12 @@ struct InspectorFilesTab: View {
                                 baseDir: task.dir,
                                 isEditable: task.canEditFileSelection,
                                 isSelected: effectiveSelectedIndices.contains(file.index),
-                                onToggle: { toggleSelection(for: file.index) }
+                                canEditPriority: canEditFilePriority,
+                                isUpdatingPriority: updatingPriorityFileIndex == file.index,
+                                onToggle: { toggleSelection(for: file.index) },
+                                onChangePriority: { newPriority in
+                                    updatePriority(for: file.index, to: newPriority)
+                                }
                             )
 
                             if file.index != sortedFiles.last?.index {
@@ -260,6 +273,22 @@ struct InspectorFilesTab: View {
             }
         }
     }
+
+    private func updatePriority(for fileIndex: String, to priority: DownloadFile.FilePriority) {
+        guard canEditFilePriority, updatingPriorityFileIndex == nil else { return }
+        guard let handler = onUpdateFilePriority else { return }
+        let targetGid = task.gid
+        updatingPriorityFileIndex = fileIndex
+        applyError = nil
+
+        Task { @MainActor in
+            let ok = await handler(targetGid, fileIndex, priority)
+            updatingPriorityFileIndex = nil
+            if !ok {
+                applyError = String(localized: "更新文件优先级失败，请稍后重试")
+            }
+        }
+    }
 }
 
 private struct InspectorFileRow: View {
@@ -267,7 +296,10 @@ private struct InspectorFileRow: View {
     let baseDir: String
     let isEditable: Bool
     let isSelected: Bool
+    let canEditPriority: Bool
+    let isUpdatingPriority: Bool
     let onToggle: () -> Void
+    let onChangePriority: (DownloadFile.FilePriority) -> Void
 
     private var existingURL: URL? {
         file.existingURL()
@@ -309,6 +341,35 @@ private struct InspectorFileRow: View {
 
                     if !isSelected {
                         InspectorTagPill(text: String(localized: "已跳过"), tint: .secondary)
+                    }
+
+                    if canEditPriority, let currentPriority = file.priority {
+                        Menu {
+                            ForEach([DownloadFile.FilePriority.top, .high, .normal, .off]) { option in
+                                Button {
+                                    guard option != currentPriority else { return }
+                                    onChangePriority(option)
+                                } label: {
+                                    if option == currentPriority {
+                                        Label(option.localizedName, systemImage: "checkmark")
+                                    } else {
+                                        Text(option.localizedName)
+                                    }
+                                }
+                            }
+                        } label: {
+                            if isUpdatingPriority {
+                                ProgressView()
+                                    .controlSize(.mini)
+                            } else {
+                                Text(currentPriority.localizedName)
+                                    .font(.caption2)
+                            }
+                        }
+                        .menuStyle(.borderlessButton)
+                        .controlSize(.mini)
+                        .fixedSize()
+                        .disabled(isUpdatingPriority)
                     }
 
                     if let url = existingURL {

@@ -2,6 +2,51 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.6] - 2026-12-30
+
+### Added
+- Upgraded bundled experimental engine `aria2-next` from v2.6.4 to **v3.1.5** (`arm64`) with end-to-end integration of v3 capabilities:
+  - Runtime capability detection via `aria2.getVersion` (`EngineCapabilities`) with strict dual-engine isolation across CLI flags, RPC calls, context menus, Inspector controls, and Settings UI.
+  - Native single-GID magnet file selection (`pause-metadata` + `bittorrent.fileSelectionState`) for `aria2-next` v3 while preserving standard `aria2c` metadata follower behavior.
+  - In-place unfinished download relocation (`aria2.moveDownload`) from both the task list context menu and Task Inspector.
+  - Extended BitTorrent controls: per-file download priority (`bt-file-priority` / `files[].priority`), forced tracker re-announce (`aria2.forceBtAnnounce`), integrity recheck (`aria2.forceBtRecheck`), `InfoHash v2` and private torrent metadata, and native `peerClientName` display.
+  - Native HLS / DASH media stream support (`.m3u8` / `.mpd` detection, duration & downloaded payload progress, live recording finalization via `aria2.finishMedia`, and failed media recovery via `aria2.retryMedia`).
+- Added an Appearance Mode setting (`System` / `Light` / `Dark`) under **Preferences → General**, applied uniformly via `NSApp.appearance`.
+
+### Changed
+- Dropped `x86_64` / Intel architecture support across binaries, Xcode targets (`ARCHS: arm64`), `bundle.sh`, CI, and release packaging; Maltex is now pure Apple Silicon (`arm64`, macOS 14.0+).
+- Recompiled bundled standard `aria2c` 1.37.0 from source for pure Apple Silicon (`arm64`) with **max connections per server unlocked to 128** and zero Homebrew runtime dylib dependencies (AppleTLS + statically linked `c-ares` 1.34.9 & `libssh2` 1.11.1).
+- Raised the max connections per server stepper and CLI clamp limit to **128** (supported by both bundled engines).
+
+### Improved
+- Hardened Sparkle release workflow to assert `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>` in generated `appcast.xml` and include a release `<link>` for incompatible older hardware alerts.
+- Eliminated retired `aria2-next` v3 CLI flags and hid non-applicable settings per engine so both `aria2c` and `aria2-next` modes expose only functional controls, and safely convert decimal speed limits when switching back to standard `aria2c`.
+- Improved Settings section card contrast in Light appearance.
+
+---
+
+### Chinese
+### 新增
+- 将内置实验引擎 `aria2-next` 从 v2.6.4 升级至 **v3.1.5**（`arm64`），并端到端接入 v3 实际能力：
+  - 基于运行时 `aria2.getVersion` 探测（`EngineCapabilities`）实现双内核严格隔离，全面覆盖启动参数、RPC 调用、右键菜单、任务检查器与设置项界面。
+  - 适配 `aria2-next` v3 单 GID 磁力选文件流程（`pause-metadata` + `bittorrent.fileSelectionState`），同时完整保留标准 `aria2c` 的元数据派生机制。
+  - 在任务列表右键菜单和任务检查器接入原位移动未完成任务下载目录（`aria2.moveDownload`）。
+  - 接入 BitTorrent 扩展控制：单文件下载优先级（`bt-file-priority` / `files[].priority`）、手动重新汇报 Tracker（`aria2.forceBtAnnounce`）、文件完整性重校验（`aria2.forceBtRecheck`）、`InfoHash v2` / 私有种子信息以及原生 `peerClientName` 客户端名称显示。
+  - 接入原生 HLS / DASH 流媒体下载支持（`.m3u8` / `.mpd` 识别、时长与已下载体积进度、直播录制收尾 `aria2.finishMedia` 与媒体断点重试 `aria2.retryMedia`）。
+- 在 **偏好设置 → 常规** 新增外观模式切换（`跟随系统` / `浅色` / `深色`），统一由 `NSApp.appearance` 即时生效。
+
+### 变更
+- 全面剔除 `x86_64` / Intel 架构支持（移除 `x64` 二进制、锁定工程 `ARCHS: arm64`、精简 `bundle.sh` 及 CI/发布流水线），聚焦纯 Apple Silicon（`arm64`，macOS 14.0+）。
+- 从官方源码重新编译纯 Apple Silicon（`arm64`）版 `aria2c` 1.37.0，单服务器最大连接数上限解锁至 **128**，并消除对 `/opt/homebrew` 动态库的运行时依赖（`AppleTLS` + 静态链接 `c-ares` 1.34.9 与 `libssh2` 1.11.1）。
+- 将设置页与引擎启动参数中的单服务器最大连接数上限同步提升至 **128**（双内核一致支持）。
+
+### 优化
+- 加固 Sparkle 发版流水线：发布前强制断言 `appcast.xml` 包含 `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>`，并补充 Release `<link>` 链接，防止旧 Intel Mac 误装。
+- 清理 `aria2-next` v3 已退役参数，按内核动态隐藏无效设置项（杜绝占位开关），并在切回标准 `aria2c` 时自动将小数限速换算为整数单位。
+- 优化设置页卡片在浅色外观下的背景与描边对比度。
+
+---
+
 ## [1.2.5] - 2026-12-30
 
 ### Added

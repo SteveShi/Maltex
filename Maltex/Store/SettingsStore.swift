@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 
@@ -36,6 +37,38 @@ class SettingsStore: ObservableObject {
         }
     }
 
+    enum AppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
+        case system
+        case light
+        case dark
+
+        var id: String { rawValue }
+
+        var localizedName: LocalizedStringKey {
+            switch self {
+            case .system: "跟随系统"
+            case .light: "浅色"
+            case .dark: "深色"
+            }
+        }
+
+        var preferredColorScheme: ColorScheme? {
+            switch self {
+            case .system: nil
+            case .light: .light
+            case .dark: .dark
+            }
+        }
+
+        var nsAppearance: NSAppearance? {
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
+        }
+    }
+
     // General
     @AppStorage("maxConcurrentDownloads") var maxConcurrentDownloads: Int = 5
     @AppStorage("maxConnectionPerServer") var maxConnectionPerServer: Int = 16
@@ -47,6 +80,12 @@ class SettingsStore: ObservableObject {
     @AppStorage("notificationEnabled") var notificationEnabled: Bool = true
     @AppStorage("showSpeedInDock") var showSpeedInDock: Bool = true
     @AppStorage("speedDisplayMode") private var speedDisplayModeRaw: String = SpeedDisplayMode.both.rawValue
+    @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
+
+    var appearanceMode: AppearanceMode {
+        get { AppearanceMode(rawValue: appearanceModeRaw) ?? .system }
+        set { appearanceModeRaw = newValue.rawValue }
+    }
 
     var speedDisplayMode: SpeedDisplayMode {
         get { SpeedDisplayMode(rawValue: speedDisplayModeRaw) ?? .both }

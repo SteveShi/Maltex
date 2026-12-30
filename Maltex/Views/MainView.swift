@@ -81,6 +81,7 @@ struct MainView: View {
         .inspector(isPresented: $isInspectorPresented) {
             TaskInspectorView(
                 selectedTasks: selectedTasks,
+                engineCapabilities: taskStore.engineCapabilities,
                 onResume: { taskStore.resumeTasks(gids: $0) },
                 onPause: { taskStore.pauseTasks(gids: $0) },
                 onDelete: requestDelete,
@@ -89,7 +90,17 @@ struct MainView: View {
                 onFetchOptions: { await taskStore.fetchTaskOptions(gid: $0) },
                 onUpdateSelectedFiles: { gid, indices in
                     await taskStore.updateSelectedFiles(gid: gid, selectedIndices: indices)
-                }
+                },
+                onMoveDownload: { gid, dir in
+                    await taskStore.moveDownload(gid: gid, to: dir)
+                },
+                onForceBtAnnounce: { await taskStore.forceBtAnnounce(gid: $0) },
+                onForceBtRecheck: { await taskStore.forceBtRecheck(gid: $0) },
+                onUpdateFilePriority: { gid, fileIndex, priority in
+                    await taskStore.updateFilePriority(gid: gid, fileIndex: fileIndex, priority: priority)
+                },
+                onFinishMedia: { await taskStore.finishMedia(gid: $0) },
+                onRetryMedia: { await taskStore.retryMedia(gid: $0) }
             )
             .inspectorColumnWidth(min: 300, ideal: 360, max: 480)
         }
@@ -219,7 +230,7 @@ struct MainView: View {
     }
 
     private func presentWhatsNewIfNeeded() {
-        let whatsNewVersion = "1.2.5"
+        let whatsNewVersion = "1.2.6"
         if lastPresentedWhatsNewVersion != whatsNewVersion {
             lastPresentedWhatsNewVersion = whatsNewVersion
             isShowingWhatsNew = true

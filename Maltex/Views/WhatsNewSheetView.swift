@@ -14,11 +14,11 @@ struct WhatsNewSheetView: View {
                     .symbolRenderingMode(.hierarchical)
 
                 VStack(spacing: 4) {
-                    Text("欢迎使用 Maltex 1.2.5")
+                    Text("欢迎使用 Maltex 1.2.6")
                         .font(.title2)
                         .fontWeight(.bold)
 
-                    Text("全面接入 macOS 26 原生 Liquid Glass 液态玻璃体验")
+                    Text("纯 Apple Silicon 双内核升级、128 线程与外观模式切换")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -28,24 +28,24 @@ struct WhatsNewSheetView: View {
             // Features List
             VStack(spacing: 18) {
                 WhatsNewFeatureRow(
-                    icon: "square.stack.3d.up.fill",
+                    icon: "bolt.horizontal.circle.fill",
                     color: .accentColor,
-                    title: "原生液态玻璃工具栏与控件",
-                    description: "主窗口工具栏按功能语义分组为独立 Liquid Glass 胶囊，检查器、菜单栏与弹窗操作按钮全面采用原生玻璃按钮样式。"
+                    title: "aria2-next v3.1.5 与双内核严格隔离",
+                    description: "升级实验内核至重写核心 v3.1.5，接入移动下载目录、单 GID 磁力选文件、BT 单文件优先级/重汇报/重校验与原生 HLS/DASH 媒体下载，并基于运行时探测严格隔离双内核参数与设置。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "dock.rectangle",
+                    icon: "cpu.fill",
                     color: .blue,
-                    title: "悬浮状态胶囊与边缘过渡",
-                    description: "主窗口底部状态栏与侧边栏引擎状态升级为悬浮 Liquid Glass 胶囊，列表与滚动区域新增柔和边缘过渡。"
+                    title: "纯 Apple Silicon 与 128 线程解锁",
+                    description: "全面聚焦 Apple Silicon（arm64），从源码重编零第三方依赖的 aria2c 1.37.0 并将单服务器最大连接数解锁至 128，双内核一致支持。"
                 )
 
                 WhatsNewFeatureRow(
-                    icon: "slider.horizontal.3",
+                    icon: "circle.lefthalf.filled",
                     color: .green,
-                    title: "原生窗口材质与向下兼容",
-                    description: "在 macOS 26 上移除旧版 HUD 透底覆盖以呈现原生设置与弹窗材质，同时完整保留 macOS 14–15 兼容体验。"
+                    title: "深色与浅色外观模式切换",
+                    description: "在「常规设置」新增「跟随系统 / 浅色 / 深色」即时切换，并优化设置卡片在浅色模式下的层次与可读性。"
                 )
             }
             .padding(.horizontal, 8)

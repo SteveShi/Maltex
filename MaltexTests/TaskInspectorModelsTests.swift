@@ -30,6 +30,27 @@ final class TaskInspectorModelsTests: XCTestCase {
         XCTAssertEqual(peer.parsedClientName, "qBittorrent 4.6.5")
     }
 
+    func testPeerInfoPrefersNativePeerClientNameOverPeerIDParser() throws {
+        let json = """
+        {
+            "peerId": "-qB4650-xxxxxxxxxxxx",
+            "peerClientName": "libtorrent 2.1.1",
+            "ip": "198.51.100.7",
+            "port": "6881",
+            "bitfield": "ff",
+            "amChoking": "false",
+            "peerChoking": "false",
+            "downloadSpeed": "1024",
+            "uploadSpeed": "512",
+            "seeder": "true"
+        }
+        """.data(using: .utf8)!
+
+        let peer = try JSONDecoder().decode(PeerInfo.self, from: json)
+        XCTAssertEqual(peer.peerClientName, "libtorrent 2.1.1")
+        XCTAssertEqual(peer.parsedClientName, "libtorrent 2.1.1")
+    }
+
     func testIPv6PeerEndpointFormatting() {
         let peer = PeerInfo(
             peerId: "-TR3000-123456789012",

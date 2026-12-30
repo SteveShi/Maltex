@@ -146,4 +146,142 @@ final class TaskPresentationTests: XCTestCase {
         XCTAssertEqual(store.totalDownloadSpeed, 5000)
         XCTAssertEqual(store.totalUploadSpeed, 4000)
     }
+
+    func testMediaTaskDecodingProgressAndSummary() throws {
+        let vodJSON = """
+        {
+            "gid": "m1",
+            "status": "active",
+            "totalLength": "0",
+            "completedLength": "0",
+            "uploadLength": "0",
+            "downloadSpeed": "524288",
+            "uploadSpeed": "0",
+            "connections": "4",
+            "seeder": "false",
+            "dir": "/tmp/downloads",
+            "files": [{
+                "index": "1",
+                "path": "/tmp/downloads/video.mp4",
+                "length": "0",
+                "completedLength": "0",
+                "selected": "true",
+                "uris": []
+            }],
+            "media": {
+                "state": "downloading",
+                "protocol": "hls",
+                "live": "false",
+                "duration": "60000",
+                "completedDuration": "20000",
+                "downloadedLength": "4194304",
+                "progress": "0.333333",
+                "lengthKnown": "false",
+                "error": "",
+                "errorCode": ""
+            }
+        }
+        """.data(using: .utf8)!
+
+        let vodTask = try JSONDecoder().decode(DownloadTask.self, from: vodJSON)
+        XCTAssertEqual(vodTask.protocolBadgeText, "HLS")
+        XCTAssertFalse(vodTask.isLiveMedia)
+        XCTAssertFalse(vodTask.canFinishLiveMedia)
+        XCTAssertEqual(vodTask.progressFraction, 0.333333, accuracy: 0.0001)
+        XCTAssertEqual(vodTask.progressPercentageText, "33%")
+        XCTAssertNotNil(vodTask.mediaProgressSummary)
+
+        let liveJSON = """
+        {
+            "gid": "m2",
+            "status": "active",
+            "totalLength": "0",
+            "completedLength": "0",
+            "uploadLength": "0",
+            "downloadSpeed": "262144",
+            "uploadSpeed": "0",
+            "connections": "2",
+            "seeder": "false",
+            "dir": "/tmp/downloads",
+            "files": [{
+                "index": "1",
+                "path": "/tmp/downloads/live.mp4",
+                "length": "0",
+                "completedLength": "0",
+                "selected": "true",
+                "uris": []
+            }],
+            "media": {
+                "state": "downloading",
+                "protocol": "dash",
+                "live": "true",
+                "completedDuration": "45000",
+                "downloadedLength": "2097152",
+                "lengthKnown": "false"
+            }
+        }
+        """.data(using: .utf8)!
+
+        let liveTask = try JSONDecoder().decode(DownloadTask.self, from: liveJSON)
+        XCTAssertEqual(liveTask.protocolBadgeText, "DASH")
+        XCTAssertTrue(liveTask.isLiveMedia)
+        XCTAssertTrue(liveTask.canFinishLiveMedia)
+        XCTAssertEqual(liveTask.progressFraction, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(liveTask.progressPercentageText, String(localized: "直播"))
+        XCTAssertNotNil(liveTask.mediaProgressSummary)
+    }
+
+    func testBitTorrentV3FieldsAndFilePriorityDecoding() throws {
+        let btJSON = """
+        {
+            "gid": "bt1",
+            "status": "paused",
+            "totalLength": "1048576",
+            "completedLength": "0",
+            "uploadLength": "0",
+            "downloadSpeed": "0",
+            "uploadSpeed": "0",
+            "infoHash": "0123456789abcdef0123456789abcdef01234567",
+            "connections": "0",
+            "seeder": "false",
+            "dir": "/tmp/downloads",
+            "files": [
+                {
+                    "index": "1",
+                    "path": "/tmp/downloads/a.bin",
+                    "length": "524288",
+                    "completedLength": "0",
+                    "selected": "true",
+                    "priority": "top",
+                    "uris": []
+                },
+                {
+                    "index": "2",
+                    "path": "/tmp/downloads/b.bin",
+                    "length": "524288",
+                    "completedLength": "0",
+                    "selected": "false",
+                    "priority": "off",
+                    "uris": []
+                }
+            ],
+            "bittorrent": {
+                "info": { "name": "Hybrid Torrent" },
+                "fileSelectionState": "awaiting",
+                "infoHashV1": "0123456789abcdef0123456789abcdef01234567",
+                "infoHashV2": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "privateTorrent": "true",
+                "state": "paused"
+            }
+        }
+        """.data(using: .utf8)!
+
+        let task = try JSONDecoder().decode(DownloadTask.self, from: btJSON)
+        XCTAssertEqual(task.bittorrent?.fileSelectionState, "awaiting")
+        XCTAssertEqual(task.bittorrent?.privateTorrent, true)
+        XCTAssertEqual(task.bittorrent?.infoHashV2?.count, 64)
+        XCTAssertEqual(task.files[0].priority, .top)
+        XCTAssertEqual(task.files[1].priority, .off)
+        XCTAssertTrue(task.canMoveDownload)
+    }
 }

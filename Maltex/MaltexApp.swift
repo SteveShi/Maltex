@@ -10,6 +10,14 @@ extension Notification.Name {
 }
 
 class AppDelegate: NSObject, NSApplicationDelegate {
+    @MainActor
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        let stored = UserDefaults.standard.string(forKey: "appearanceMode")
+        let mode = stored.flatMap(SettingsStore.AppearanceMode.init(rawValue:)) ?? .system
+        NSApp?.appearance = mode.nsAppearance
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         print("[App] Application will terminate, stopping engine...")
@@ -88,6 +96,12 @@ struct MaltexApp: App {
                     await taskStore.startEngineOnLaunchIfNeeded(settings: settingsStore)
                     await autoSyncTrackersOnLaunch()
                 }
+                .onAppear {
+                    applyAppearance(settingsStore.appearanceMode)
+                }
+                .onChange(of: settingsStore.appearanceMode) { _, newMode in
+                    applyAppearance(newMode)
+                }
         }
         .defaultSize(width: 1020, height: 640)
         .handlesExternalEvents(matching: ["main", "*"])
@@ -128,9 +142,21 @@ struct MaltexApp: App {
             SettingsView()
                 .environmentObject(settingsStore)
                 .environmentObject(taskStore)
+                .onAppear {
+                    applyAppearance(settingsStore.appearanceMode)
+                }
+                .onChange(of: settingsStore.appearanceMode) { _, newMode in
+                    applyAppearance(newMode)
+                }
         }
 
         MaltexMenuBar(taskStore: taskStore, settingsStore: settingsStore)
+    }
+
+    @MainActor
+    private func applyAppearance(_ mode: SettingsStore.AppearanceMode) {
+        guard !Self.isRunningUnitTests else { return }
+        NSApp?.appearance = mode.nsAppearance
     }
 
     private func autoSyncTrackersOnLaunch() async {

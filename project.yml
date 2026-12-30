@@ -35,13 +35,14 @@ targets:
         buildPhase: resources
     settings:
       base:
+        ARCHS: arm64
         INFOPLIST_FILE: Maltex/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: app.maltex.native
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: 6.0
         SWIFT_STRICT_CONCURRENCY: complete
-        MARKETING_VERSION: 1.2.5
-        CURRENT_PROJECT_VERSION: 1225
+        MARKETING_VERSION: 1.2.6
+        CURRENT_PROJECT_VERSION: 1226
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Maltex/Maltex.entitlements
         CODE_SIGN_STYLE: Automatic
@@ -61,13 +62,14 @@ targets:
       - path: MaltexExtension
     settings:
       base:
+        ARCHS: arm64
         INFOPLIST_FILE: MaltexExtension/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: app.maltex.native.extension
         GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: 6.0
         SWIFT_STRICT_CONCURRENCY: complete
-        MARKETING_VERSION: 1.2.5
-        CURRENT_PROJECT_VERSION: 1225
+        MARKETING_VERSION: 1.2.6
+        CURRENT_PROJECT_VERSION: 1226
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
@@ -81,6 +83,7 @@ targets:
       - path: MaltexTests
     settings:
       base:
+        ARCHS: arm64
         SWIFT_VERSION: 6.0
         SWIFT_STRICT_CONCURRENCY: complete
         GENERATE_INFOPLIST_FILE: YES

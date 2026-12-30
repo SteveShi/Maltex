@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct DownloadTask: Identifiable, Codable, Hashable {
     var gid: String
@@ -25,6 +26,8 @@ struct DownloadTask: Identifiable, Codable, Hashable {
     var files: [DownloadFile]
     var bittorrent: BittorrentInfo?
     var ed2k: Ed2kInfo?
+    /// aria2-next 媒体流下载（HLS/DASH）状态，仅 aria2-next 返回。
+    var media: MediaInfo?
 
     // 由 TaskStore 在合并时注入，不参与 RPC 解码与历史持久化。
     var addedDate: Date?
@@ -128,13 +131,17 @@ struct DownloadTask: Identifiable, Codable, Hashable {
     }
 
     var protocolBadgeText: String? {
+        // 媒体流（HLS / DASH）优先展示其协议名
+        if let mediaProtocol = media?.protocolName, !mediaProtocol.isEmpty {
+            return mediaProtocol.uppercased()
+        }
         if bittorrent != nil {
             return "BT"
         }
         if let hash = infoHash, !hash.isEmpty {
             return "Magnet"
         }
-        if let ed2kLink = ed2k?.ed2kLink, !ed2kLink.isEmpty {
+        if ed2k != nil {
             return "ED2K"
         }
         if let first = downloadURLs.first,
@@ -167,6 +174,21 @@ struct DownloadTask: Identifiable, Codable, Hashable {
             && (status == .active || status == .waiting || status == .paused)
     }
 
+    /// 是否为正在进行的直播（无限时长）媒体任务。
+    var isLiveMedia: Bool {
+        media?.live == true
+    }
+
+    /// 是否可以由用户手动结束直播录制（`aria2.finishMedia`）。
+    var canFinishLiveMedia: Bool {
+        media?.live == true && (status == .active || status == .paused || status == .error)
+    }
+
+    /// 是否可以移动到其他下载目录（`aria2.moveDownload`）。
+    var canMoveDownload: Bool {
+        !isDownloadComplete && (status == .active || status == .waiting || status == .paused)
+    }
+
     var trackerTiers: [[String]] {
         (bittorrent?.announceList ?? []).compactMap { tier in
             let cleaned = tier
@@ -193,6 +215,7 @@ struct DownloadTask: Identifiable, Codable, Hashable {
         lhs.verifyIntegrityPending == rhs.verifyIntegrityPending &&
         lhs.files == rhs.files &&
         lhs.bittorrent?.info?.name == rhs.bittorrent?.info?.name &&
+        lhs.media == rhs.media &&
         lhs.addedDate == rhs.addedDate &&
         lhs.completedDate == rhs.completedDate
     }
@@ -205,7 +228,7 @@ struct DownloadTask: Identifiable, Codable, Hashable {
         case gid, status, totalLength, completedLength, uploadLength
         case downloadSpeed, uploadSpeed, infoHash, numSeeders, connections
         case seeder, pieceLength, numPieces, bitfield, verifiedLength, verifyIntegrityPending
-        case errorCode, errorMessage, followedBy, belongsTo, dir, files, bittorrent, ed2k
+        case errorCode, errorMessage, followedBy, belongsTo, dir, files, bittorrent, ed2k, media
     }
 
     init(from decoder: Decoder) throws {
@@ -271,6 +294,7 @@ struct DownloadTask: Identifiable, Codable, Hashable {
         files = try container.decode([DownloadFile].self, forKey: .files)
         bittorrent = try container.decodeIfPresent(BittorrentInfo.self, forKey: .bittorrent)
         ed2k = try container.decodeIfPresent(Ed2kInfo.self, forKey: .ed2k)
+        media = try? container.decodeIfPresent(MediaInfo.self, forKey: .media)
     }
 
     private static func decodeBool(
@@ -308,12 +332,33 @@ struct DownloadTask: Identifiable, Codable, Hashable {
 }
 
 struct DownloadFile: Codable, Hashable {
+    /// BT 文件优先级（aria2-next v3 的 `bt-file-priority` 选项）。
+    enum FilePriority: String, CaseIterable, Identifiable, Codable, Hashable, Sendable {
+        case off
+        case normal
+        case high
+        case top
+
+        var id: String { rawValue }
+
+        var localizedName: LocalizedStringKey {
+            switch self {
+            case .off: "跳过"
+            case .normal: "正常"
+            case .high: "高"
+            case .top: "最高"
+            }
+        }
+    }
+
     let index: String
     let path: String
     let length: Int64
     let completedLength: Int64
     let selected: String
     let uris: [DownloadURI]
+    /// aria2-next v3 返回的文件优先级；标准 aria2c 不提供该字段。
+    let priority: FilePriority?
 
     var isSelected: Bool {
         selected.lowercased() == "true"
@@ -333,7 +378,7 @@ struct DownloadFile: Codable, Hashable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case index, path, length, completedLength, selected, uris
+        case index, path, length, completedLength, selected, uris, priority
     }
 
     init(from decoder: Decoder) throws {
@@ -342,6 +387,13 @@ struct DownloadFile: Codable, Hashable {
         path = try container.decode(String.self, forKey: .path)
         selected = try container.decode(String.self, forKey: .selected)
         uris = try container.decode([DownloadURI].self, forKey: .uris)
+
+        // 宽松解码：不存在的 `priority` 字段与无法识别的取值都视为 nil，保持标准 aria2c 兼容。
+        if let rawPriority = try? container.decodeIfPresent(String.self, forKey: .priority) {
+            priority = FilePriority(rawValue: rawPriority.lowercased())
+        } else {
+            priority = nil
+        }
 
         if let lengthStr = try? container.decode(String.self, forKey: .length) {
             length = Int64(lengthStr) ?? 0
@@ -370,11 +422,208 @@ struct BittorrentInfo: Codable, Hashable {
     let info: BittorrentDetail?
     // aria2-next 2.4.4+ 在任务状态中提供
     let magnetLink: String?
+    // aria2-next v3 在任务状态中提供
+    /// 文件选择状态（如 `awaiting` 表示等待用户选择文件）。
+    let fileSelectionState: String?
+    let infoHashV1: String?
+    let infoHashV2: String?
+    let state: String?
+    /// 是否为私有种子；aria2-next 返回 `"true"` / `"false"` 字符串，这里兼容 Bool。
+    let privateTorrent: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case announceList, comment, creationDate, mode, info, magnetLink
+        case fileSelectionState, infoHashV1, infoHashV2, state
+        case privateTorrent
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        announceList = try? container.decodeIfPresent([[String]].self, forKey: .announceList)
+        comment = try? container.decodeIfPresent(String.self, forKey: .comment)
+        creationDate = try? container.decodeIfPresent(Int64.self, forKey: .creationDate)
+        mode = try? container.decodeIfPresent(String.self, forKey: .mode)
+        info = try? container.decodeIfPresent(BittorrentDetail.self, forKey: .info)
+        magnetLink = try? container.decodeIfPresent(String.self, forKey: .magnetLink)
+        fileSelectionState = try? container.decodeIfPresent(String.self, forKey: .fileSelectionState)
+        infoHashV1 = try? container.decodeIfPresent(String.self, forKey: .infoHashV1)
+        infoHashV2 = try? container.decodeIfPresent(String.self, forKey: .infoHashV2)
+        state = try? container.decodeIfPresent(String.self, forKey: .state)
+        privateTorrent = Self.decodeOptionalBool(from: container, forKey: .privateTorrent)
+    }
+
+    private static func decodeOptionalBool(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> Bool? {
+        if let value = try? container.decodeIfPresent(Bool.self, forKey: key) {
+            return value
+        }
+        if let string = try? container.decodeIfPresent(String.self, forKey: key) {
+            switch string.lowercased() {
+            case "true", "1": return true
+            case "false", "0": return false
+            default: return nil
+            }
+        }
+        if let number = try? container.decodeIfPresent(Int.self, forKey: key) {
+            return number != 0
+        }
+        return nil
+    }
 }
 
 struct Ed2kInfo: Codable, Hashable {
     // aria2-next 2.4.4+ 在 ED2K 任务状态中提供
     let ed2kLink: String?
+}
+
+/// aria2-next 媒体流下载（HLS / DASH）状态。
+///
+/// aria2 返回的时长、进度、布尔值可能是字符串也可能是数字，因此全部做宽松解码。
+struct MediaInfo: Codable, Hashable, Sendable {
+    /// 媒体状态（例如 `downloading` / `finished` / `awaiting`）。
+    let state: String?
+    /// 协议名（例如 `hls` / `dash`），JSON 字段名为 `protocol`。
+    let protocolName: String?
+    /// 是否为直播（无限时长）流。
+    let live: Bool
+    /// 总时长（毫秒）。
+    let duration: Int64?
+    /// 已下载时长（毫秒）。
+    let completedDuration: Int64?
+    /// 已下载字节数。
+    let downloadedLength: Int64
+    /// 下载进度 [0.0, 1.0]，未知时为 nil。
+    let progress: Double?
+    /// 总长度是否已知（直播流通常未知）。
+    let lengthKnown: Bool
+    let error: String?
+    let errorCode: String?
+
+    init(
+        state: String? = nil,
+        protocolName: String? = nil,
+        live: Bool = false,
+        duration: Int64? = nil,
+        completedDuration: Int64? = nil,
+        downloadedLength: Int64 = 0,
+        progress: Double? = nil,
+        lengthKnown: Bool = false,
+        error: String? = nil,
+        errorCode: String? = nil
+    ) {
+        self.state = state
+        self.protocolName = protocolName
+        self.live = live
+        self.duration = duration
+        self.completedDuration = completedDuration
+        self.downloadedLength = downloadedLength
+        self.progress = progress
+        self.lengthKnown = lengthKnown
+        self.error = error
+        self.errorCode = errorCode
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case state
+        case protocolName = "protocol"
+        case live
+        case duration
+        case completedDuration
+        case downloadedLength
+        case progress
+        case lengthKnown
+        case error
+        case errorCode
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        state = Self.decodeOptionalString(from: container, forKey: .state)
+        protocolName = Self.decodeOptionalString(from: container, forKey: .protocolName)
+        live = Self.decodeBool(from: container, forKey: .live)
+        duration = Self.decodeOptionalInt64(from: container, forKey: .duration)
+        completedDuration = Self.decodeOptionalInt64(from: container, forKey: .completedDuration)
+        downloadedLength = Self.decodeInt64(from: container, forKey: .downloadedLength)
+        progress = Self.decodeOptionalDouble(from: container, forKey: .progress)
+        lengthKnown = Self.decodeBool(from: container, forKey: .lengthKnown)
+        error = Self.decodeOptionalString(from: container, forKey: .error)
+        errorCode = Self.decodeOptionalString(from: container, forKey: .errorCode)
+    }
+
+    private static func decodeOptionalString(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> String? {
+        if let value = try? container.decodeIfPresent(String.self, forKey: key) {
+            return value
+        }
+        if let number = try? container.decodeIfPresent(Int64.self, forKey: key) {
+            return String(number)
+        }
+        if let flag = try? container.decodeIfPresent(Bool.self, forKey: key) {
+            return flag ? "true" : "false"
+        }
+        return nil
+    }
+
+    private static func decodeInt64(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> Int64 {
+        decodeOptionalInt64(from: container, forKey: key) ?? 0
+    }
+
+    private static func decodeOptionalInt64(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> Int64? {
+        if let string = try? container.decodeIfPresent(String.self, forKey: key) {
+            if let value = Int64(string) { return value }
+            if let doubleValue = Double(string) { return Int64(doubleValue) }
+            return nil
+        }
+        if let value = try? container.decodeIfPresent(Int64.self, forKey: key) {
+            return value
+        }
+        if let doubleValue = try? container.decodeIfPresent(Double.self, forKey: key) {
+            return Int64(doubleValue)
+        }
+        return nil
+    }
+
+    private static func decodeOptionalDouble(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> Double? {
+        if let string = try? container.decodeIfPresent(String.self, forKey: key) {
+            return Double(string)
+        }
+        if let value = try? container.decodeIfPresent(Double.self, forKey: key) {
+            return value
+        }
+        if let value = try? container.decodeIfPresent(Int64.self, forKey: key) {
+            return Double(value)
+        }
+        return nil
+    }
+
+    private static func decodeBool(
+        from container: KeyedDecodingContainer<CodingKeys>,
+        forKey key: CodingKeys
+    ) -> Bool {
+        if let value = try? container.decodeIfPresent(Bool.self, forKey: key) {
+            return value
+        }
+        if let string = try? container.decodeIfPresent(String.self, forKey: key) {
+            return string.lowercased() == "true" || string == "1"
+        }
+        if let number = try? container.decodeIfPresent(Int.self, forKey: key) {
+            return number != 0
+        }
+        return false
+    }
 }
 
 struct BittorrentDetail: Codable, Hashable {

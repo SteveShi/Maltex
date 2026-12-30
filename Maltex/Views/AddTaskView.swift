@@ -12,24 +12,50 @@ struct AddTaskView: View {
 
     /// ED2K 与迅雷链接仅实验内核 aria2-next 支持。
     private var supportsExperimentalLinks: Bool {
-        settings.aria2BinarySource == .bundledAria2Next
+        taskStore.isConnected
+            ? taskStore.engineCapabilities.supportsExperimentalLinks
+            : (settings.aria2BinarySource == .bundledAria2Next)
+    }
+
+    private var supportsMediaStreams: Bool {
+        taskStore.isConnected
+            ? taskStore.engineCapabilities.supportsMediaDownloads
+            : (settings.aria2BinarySource == .bundledAria2Next)
     }
 
     private var inputHint: String {
-        supportsExperimentalLinks
-            ? String(localized: "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷)")
-            : String(localized: "输入下载链接 (HTTP/HTTPS/Magnet)")
+        if supportsExperimentalLinks && supportsMediaStreams {
+            return String(localized: "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷/HLS/DASH)")
+        }
+        if supportsExperimentalLinks {
+            return String(localized: "输入下载链接 (HTTP/HTTPS/Magnet/ED2K/迅雷)")
+        }
+        return String(localized: "输入下载链接 (HTTP/HTTPS/Magnet)")
     }
 
-    /// 输入内容是否包含仅实验内核支持的链接（ED2K / 迅雷）。
+    /// 输入内容是否包含仅实验内核支持的链接（ED2K / 迅雷 / HLS / DASH）。
     private var hasExperimentalOnlyLinks: Bool {
-        let lowered = urls.lowercased()
-        return lowered.contains("ed2k://") || lowered.contains("thunder://")
+        let lines = urls.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+            .filter { !$0.isEmpty }
+        return lines.contains { line in
+            if line.hasPrefix("ed2k://") || line.hasPrefix("thunder://") {
+                return !supportsExperimentalLinks
+            }
+            if !supportsMediaStreams {
+                let withoutFragment = line.components(separatedBy: "#").first ?? line
+                let cleanPath = withoutFragment.components(separatedBy: "?").first ?? withoutFragment
+                if cleanPath.hasSuffix(".m3u8") || cleanPath.hasSuffix(".mpd") {
+                    return true
+                }
+            }
+            return false
+        }
     }
 
-    /// 标准内核下输入了 ED2K / 迅雷链接时需要警告。
+    /// 标准内核下输入了仅 aria2-next 支持的链接时需要警告。
     private var showsKernelWarning: Bool {
-        !supportsExperimentalLinks && hasExperimentalOnlyLinks
+        hasExperimentalOnlyLinks
     }
 
     private func switchToExperimentalKernel() {
@@ -65,7 +91,7 @@ struct AddTaskView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
-                    Text("ED2K / 迅雷链接需要实验内核 aria2-next，当前为标准内核，添加后会下载失败。")
+                    Text("ED2K / 迅雷 / HLS / DASH 链接需要实验内核 aria2-next，当前为标准内核，添加后会下载失败或仅下载索引文件。")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

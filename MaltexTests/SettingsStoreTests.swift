@@ -11,6 +11,7 @@ final class SettingsStoreTests: XCTestCase {
         "autoResumeTasks",
         "notificationEnabled",
         "showSpeedInDock",
+        "appearanceMode",
         "rpcHost",
         "rpcPort",
         "rpcSecret",
@@ -104,6 +105,7 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(settings.maxOverallUploadLimit, "0")
         XCTAssertFalse(settings.proxyEnabled)
         XCTAssertTrue(settings.notificationEnabled)
+        XCTAssertEqual(settings.appearanceMode, .system)
     }
 
     func testDefaultTrackers() {
@@ -124,6 +126,42 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertTrue(settings.btAutoStart)
         XCTAssertFalse(settings.btForceEncryption)
         XCTAssertFalse(settings.detachShareOnly)
+    }
+
+    func testAppearanceModePersistence() {
+        let settings = SettingsStore()
+
+        XCTAssertEqual(settings.appearanceMode, .system)
+
+        for mode in SettingsStore.AppearanceMode.allCases {
+            settings.appearanceMode = mode
+            XCTAssertEqual(settings.appearanceMode, mode)
+            XCTAssertEqual(UserDefaults.standard.string(forKey: "appearanceMode"), mode.rawValue)
+
+            // 新建实例应读取已持久化的值
+            XCTAssertEqual(SettingsStore().appearanceMode, mode)
+        }
+    }
+
+    func testAppearanceModeInvalidRawValueFallsBackToSystem() {
+        UserDefaults.standard.set("neon", forKey: "appearanceMode")
+
+        let settings = SettingsStore()
+        XCTAssertEqual(settings.appearanceMode, .system)
+    }
+
+    func testAppearanceModeMappings() {
+        XCTAssertNil(SettingsStore.AppearanceMode.system.preferredColorScheme)
+        XCTAssertEqual(SettingsStore.AppearanceMode.light.preferredColorScheme, .light)
+        XCTAssertEqual(SettingsStore.AppearanceMode.dark.preferredColorScheme, .dark)
+
+        XCTAssertNil(SettingsStore.AppearanceMode.system.nsAppearance)
+        XCTAssertEqual(SettingsStore.AppearanceMode.light.nsAppearance?.name, .aqua)
+        XCTAssertEqual(SettingsStore.AppearanceMode.dark.nsAppearance?.name, .darkAqua)
+
+        let encoded = try? JSONEncoder().encode(SettingsStore.AppearanceMode.dark)
+        let decoded = encoded.flatMap { try? JSONDecoder().decode(SettingsStore.AppearanceMode.self, from: $0) }
+        XCTAssertEqual(decoded, .dark)
     }
 
     func testAria2AdvancedDefaults() {

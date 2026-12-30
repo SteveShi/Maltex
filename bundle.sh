@@ -12,11 +12,15 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR"
 
 ARCH="${1:-arm64}"
+if [ "$ARCH" != "arm64" ]; then
+    echo "❌ Unsupported architecture: ${ARCH}. Maltex supports Apple Silicon (arm64) only."
+    exit 1
+fi
 
 echo "🚀 Starting COMPLETE build and bundle process for ${APP_NAME} (${ARCH})..."
 
 # 1. Build the Swift package in release mode
-export MACOSX_DEPLOYMENT_TARGET=13.0
+export MACOSX_DEPLOYMENT_TARGET=14.0
 swift build -c release --arch ${ARCH}
 
 if [ $? -ne 0 ]; then
@@ -67,11 +71,7 @@ echo "✅ Safari Extension integrated."
 echo "📝 Copying Info.plist..."
 cp "Maltex/Info.plist" "${BUNDLE_PATH}/Contents/Info.plist"
 
-if [ "$ARCH" = "x86_64" ] || [ "$ARCH" = "x64" ]; then
-    ENGINE_DIR="extra/darwin/x64/engine"
-else
-    ENGINE_DIR="extra/darwin/arm64/engine"
-fi
+ENGINE_DIR="extra/darwin/arm64/engine"
 
 # 5. Copy aria2c engine
 echo "⚙️ Copying aria2c engine ($ENGINE_DIR)..."

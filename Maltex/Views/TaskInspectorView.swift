@@ -1,26 +1,41 @@
+import AppKit
 import SwiftUI
 
 struct TaskInspectorView: View {
     let selectedTasks: [DownloadTask]
+    let engineCapabilities: EngineCapabilities
     let onResume: (Set<String>) -> Void
     let onPause: (Set<String>) -> Void
     let onDelete: (Set<String>) -> Void
-    var onFetchPeers: (String) async -> [PeerInfo] = { _ in [] }
-    var onFetchServers: (String) async -> [ServerConnectionInfo] = { _ in [] }
-    var onFetchOptions: (String) async -> [String: String] = { _ in [:] }
-    var onUpdateSelectedFiles: (String, Set<String>) async -> Bool = { _, _ in false }
+    let onFetchPeers: (String) async -> [PeerInfo]
+    let onFetchServers: (String) async -> [ServerConnectionInfo]
+    let onFetchOptions: (String) async -> [String: String]
+    let onUpdateSelectedFiles: (String, Set<String>) async -> Bool
+    let onMoveDownload: (String, String) async -> Bool
+    let onForceBtAnnounce: (String) async -> Bool
+    let onForceBtRecheck: (String) async -> Bool
+    let onUpdateFilePriority: (String, String, DownloadFile.FilePriority) async -> Bool
+    let onFinishMedia: (String) async -> Bool
+    let onRetryMedia: (String) async -> Bool
 
     var body: some View {
         Group {
             if selectedTasks.count == 1, let task = selectedTasks.first {
                 SingleTaskInspectorContent(
                     task: task,
+                    engineCapabilities: engineCapabilities,
                     onResume: { onResume([task.gid]) },
                     onPause: { onPause([task.gid]) },
                     onFetchPeers: onFetchPeers,
                     onFetchServers: onFetchServers,
                     onFetchOptions: onFetchOptions,
-                    onUpdateSelectedFiles: onUpdateSelectedFiles
+                    onUpdateSelectedFiles: onUpdateSelectedFiles,
+                    onMoveDownload: onMoveDownload,
+                    onForceBtAnnounce: onForceBtAnnounce,
+                    onForceBtRecheck: onForceBtRecheck,
+                    onUpdateFilePriority: onUpdateFilePriority,
+                    onFinishMedia: onFinishMedia,
+                    onRetryMedia: onRetryMedia
                 )
             } else if selectedTasks.count > 1 {
                 MultiTaskInspectorContent(
@@ -65,12 +80,19 @@ private struct SingleTaskInspectorContent: View {
     @Environment(\.colorScheme) private var colorScheme
 
     let task: DownloadTask
+    let engineCapabilities: EngineCapabilities
     let onResume: () -> Void
     let onPause: () -> Void
     let onFetchPeers: (String) async -> [PeerInfo]
     let onFetchServers: (String) async -> [ServerConnectionInfo]
     let onFetchOptions: (String) async -> [String: String]
     let onUpdateSelectedFiles: (String, Set<String>) async -> Bool
+    let onMoveDownload: (String, String) async -> Bool
+    let onForceBtAnnounce: (String) async -> Bool
+    let onForceBtRecheck: (String) async -> Bool
+    let onUpdateFilePriority: (String, String, DownloadFile.FilePriority) async -> Bool
+    let onFinishMedia: (String) async -> Bool
+    let onRetryMedia: (String) async -> Bool
 
     @State private var selectedTab: InspectorTab = .overview
     @State private var peers: [PeerInfo] = []
@@ -79,6 +101,27 @@ private struct SingleTaskInspectorContent: View {
     @State private var runtimeTrackerOption: String?
     @State private var isTrackerExpanded = false
     @State private var copiedToken: String?
+    @State private var isMovingDownload = false
+    @State private var moveFeedback: String?
+    @State private var isFinishingMedia = false
+    @State private var isRetryingMedia = false
+    @State private var mediaActionFeedback: String?
+    @State private var btActionToken: String?
+    @State private var btActionFeedback: String?
+
+    /// 严格由内核能力 + 任务状态共同决定是否展示移动目录入口。
+    private var canMoveDownloadDirectory: Bool {
+        engineCapabilities.supportsMoveDownload && task.canMoveDownload
+    }
+
+    /// 严格仅在 aria2-next v3 的 BT 扩展能力可用且任务正在下载时才展示扩展操作。
+    private var canUseBtExtendedActions: Bool {
+        engineCapabilities.supportsBtExtendedActions && task.isBitTorrent && task.status == .active
+    }
+
+    private var supportsFilePriority: Bool {
+        engineCapabilities.supportsBtExtendedActions && task.isBitTorrent
+    }
 
     private var revealURL: URL? {
         task.revealURL()
@@ -138,7 +181,9 @@ private struct SingleTaskInspectorContent: View {
                     case .files:
                         InspectorFilesTab(
                             task: task,
-                            onUpdateSelectedFiles: onUpdateSelectedFiles
+                            onUpdateSelectedFiles: onUpdateSelectedFiles,
+                            supportsFilePriority: supportsFilePriority,
+                            onUpdateFilePriority: onUpdateFilePriority
                         )
                     }
                 }
@@ -152,6 +197,13 @@ private struct SingleTaskInspectorContent: View {
             runtimeTrackerOption = nil
             isLoadingConnections = false
             copiedToken = nil
+            isMovingDownload = false
+            moveFeedback = nil
+            isFinishingMedia = false
+            isRetryingMedia = false
+            mediaActionFeedback = nil
+            btActionToken = nil
+            btActionFeedback = nil
             let initialCount = task.trackerTiers.reduce(0) { $0 + $1.count }
             isTrackerExpanded = initialCount > 0 && initialCount <= 5
         }
@@ -324,6 +376,10 @@ private struct SingleTaskInspectorContent: View {
     private var overviewTabContent: some View {
         transferStatsCard
 
+        if task.media != nil {
+            mediaMetadataCard
+        }
+
         if let numPieces = task.numPieces, numPieces > 0 {
             piecesCard(numPieces: numPieces)
         }
@@ -417,25 +473,265 @@ private struct SingleTaskInspectorContent: View {
                             .foregroundStyle(.secondary)
                             .gridColumnAlignment(.leading)
 
-                        if let dirURL = revealURL {
-                            Button {
-                                TaskFinderService.reveal(url: dirURL)
-                            } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if let dirURL = revealURL {
+                                Button {
+                                    TaskFinderService.reveal(url: dirURL)
+                                } label: {
+                                    Text(task.dir)
+                                        .lineLimit(2)
+                                        .truncationMode(.middle)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .buttonStyle(.link)
+                            } else {
                                 Text(task.dir)
+                                    .foregroundStyle(.primary)
                                     .lineLimit(2)
                                     .truncationMode(.middle)
-                                    .multilineTextAlignment(.leading)
                             }
-                            .buttonStyle(.link)
-                        } else {
-                            Text(task.dir)
-                                .foregroundStyle(.primary)
-                                .lineLimit(2)
-                                .truncationMode(.middle)
+
+                            if canMoveDownloadDirectory {
+                                moveDownloadDirectoryRow
+                            }
                         }
                     }
                     .font(.callout)
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var moveDownloadDirectoryRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                chooseNewDownloadDirectory()
+            } label: {
+                if isMovingDownload {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.mini)
+                        Text("移动中…")
+                    }
+                } else {
+                    Text("移动目录…")
+                }
+            }
+            .disabled(isMovingDownload)
+            .controlSize(.small)
+
+            if let moveFeedback {
+                Text(moveFeedback)
+                    .font(.caption2)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+
+    private var mediaMetadataCard: some View {
+        InspectorSectionCard(title: "媒体流信息") {
+            VStack(alignment: .leading, spacing: 10) {
+                if let media = task.media {
+                    Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                        if let protocolName = media.protocolName, !protocolName.isEmpty {
+                            InspectorKeyValueRow(
+                                label: "协议",
+                                value: protocolName.uppercased()
+                            )
+                        }
+
+                        InspectorKeyValueRow(
+                            label: "模式",
+                            value: media.live ? String(localized: "直播") : String(localized: "点播")
+                        )
+
+                        InspectorKeyValueRow(
+                            label: "媒体状态",
+                            value: localizedMediaState(media.state)
+                        )
+
+                        InspectorKeyValueRow(
+                            label: "已下载大小",
+                            value: ByteCountFormatterUtil.string(fromByteCount: media.downloadedLength)
+                        )
+
+                        if let durationText = mediaDurationText(media) {
+                            InspectorKeyValueRow(label: "时长进度", value: durationText)
+                        }
+
+                        if let mediaError = media.error?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !mediaError.isEmpty {
+                            InspectorKeyValueRow(
+                                label: "错误原因",
+                                value: mediaError,
+                                valueColor: .red
+                            )
+                        }
+                    }
+                }
+
+                mediaActionButtons
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var mediaActionButtons: some View {
+        let canFinish = engineCapabilities.supportsMediaDownloads && task.canFinishLiveMedia
+        let canRetry = engineCapabilities.supportsMediaDownloads && task.status == .error
+
+        if canFinish || canRetry {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    if canFinish {
+                        Button {
+                            finishMediaRecording()
+                        } label: {
+                            if isFinishingMedia {
+                                HStack(spacing: 6) {
+                                    ProgressView()
+                                        .controlSize(.mini)
+                                    Text("正在结束录制")
+                                }
+                            } else {
+                                Text("结束录制并保存")
+                            }
+                        }
+                        .maltexGlassButtonStyle(prominent: true)
+                        .controlSize(.small)
+                        .disabled(isFinishingMedia || isRetryingMedia)
+                    }
+
+                    if canRetry {
+                        Button {
+                            retryMediaDownload()
+                        } label: {
+                            if isRetryingMedia {
+                                HStack(spacing: 6) {
+                                    ProgressView()
+                                        .controlSize(.mini)
+                                    Text("正在重试")
+                                }
+                            } else {
+                                Text("重试媒体下载")
+                            }
+                        }
+                        .maltexGlassButtonStyle(prominent: false)
+                        .controlSize(.small)
+                        .disabled(isRetryingMedia || isFinishingMedia)
+                    }
+
+                    Spacer(minLength: 0)
+                }
+
+                if let mediaActionFeedback {
+                    Text(mediaActionFeedback)
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func mediaDurationText(_ media: MediaInfo) -> String? {
+        let completedText = media.completedDuration.map {
+            DurationFormatterUtil.string(fromSeconds: $0 / 1000)
+        }
+
+        if !media.live, let totalMs = media.duration, totalMs > 0 {
+            let completed = DurationFormatterUtil.string(
+                fromSeconds: (media.completedDuration ?? 0) / 1000
+            )
+            let total = DurationFormatterUtil.string(fromSeconds: totalMs / 1000)
+            return "\(completed) / \(total)"
+        }
+
+        if let completedText, !completedText.isEmpty {
+            return completedText
+        }
+        return nil
+    }
+
+    private func localizedMediaState(_ state: String?) -> String {
+        guard let raw = state?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return String(localized: "未知")
+        }
+        switch raw.lowercased() {
+        case "downloading":
+            return String(localized: "下载中")
+        case "finished", "complete", "completed":
+            return String(localized: "已完成")
+        case "paused":
+            return String(localized: "已暂停")
+        case "waiting":
+            return String(localized: "等待下载")
+        case "error":
+            return String(localized: "错误")
+        case "awaiting":
+            return String(localized: "等待中")
+        default:
+            return raw
+        }
+    }
+
+    private func chooseNewDownloadDirectory() {
+        guard canMoveDownloadDirectory, !isMovingDownload else { return }
+        moveFeedback = nil
+
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = String(localized: "选择")
+        if !task.dir.isEmpty {
+            panel.directoryURL = URL(fileURLWithPath: task.dir)
+        }
+
+        guard panel.runModal() == .OK, let targetURL = panel.url else { return }
+
+        let targetGid = task.gid
+        let targetPath = targetURL.path
+        isMovingDownload = true
+        Task { @MainActor in
+            let success = await onMoveDownload(targetGid, targetPath)
+            isMovingDownload = false
+            if !success {
+                moveFeedback = String(localized: "移动下载目录失败，请稍后重试")
+            }
+        }
+    }
+
+    private func finishMediaRecording() {
+        guard engineCapabilities.supportsMediaDownloads, task.canFinishLiveMedia,
+              !isFinishingMedia
+        else { return }
+        mediaActionFeedback = nil
+        let targetGid = task.gid
+        isFinishingMedia = true
+        Task { @MainActor in
+            let success = await onFinishMedia(targetGid)
+            isFinishingMedia = false
+            if !success {
+                mediaActionFeedback = String(localized: "结束录制失败，请稍后重试")
+            }
+        }
+    }
+
+    private func retryMediaDownload() {
+        guard engineCapabilities.supportsMediaDownloads, task.status == .error,
+              !isRetryingMedia
+        else { return }
+        mediaActionFeedback = nil
+        let targetGid = task.gid
+        isRetryingMedia = true
+        Task { @MainActor in
+            let success = await onRetryMedia(targetGid)
+            isRetryingMedia = false
+            if !success {
+                mediaActionFeedback = String(localized: "重试媒体下载失败，请稍后重试")
             }
         }
     }
@@ -510,6 +806,43 @@ private struct SingleTaskInspectorContent: View {
                     .font(.callout)
                 }
 
+                if let infoHashV2 = task.bittorrent?.infoHashV2, !infoHashV2.isEmpty {
+                    GridRow(alignment: .firstTextBaseline) {
+                        Text("InfoHash v2")
+                            .foregroundStyle(.secondary)
+                            .gridColumnAlignment(.leading)
+
+                        HStack(spacing: 6) {
+                            Text(infoHashV2)
+                                .font(.system(.caption, design: .monospaced))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+
+                            Spacer(minLength: 4)
+
+                            Button {
+                                copyWithFeedback(infoHashV2, token: "infoHashV2")
+                            } label: {
+                                Image(systemName: copiedToken == "infoHashV2" ? "checkmark" : "doc.on.doc")
+                                    .font(.caption)
+                                    .foregroundStyle(copiedToken == "infoHashV2" ? .green : .secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .help(String(localized: "复制 InfoHash v2"))
+                        }
+                    }
+                    .font(.callout)
+                }
+
+                if task.bittorrent?.privateTorrent == true {
+                    InspectorKeyValueRow(
+                        label: "私有种子",
+                        value: String(localized: "是")
+                    )
+                }
+
                 if let mode = task.bittorrent?.mode, !mode.isEmpty {
                     InspectorKeyValueRow(
                         label: "种子模式",
@@ -540,6 +873,76 @@ private struct SingleTaskInspectorContent: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.callout)
+                }
+            }
+
+            if canUseBtExtendedActions {
+                Divider()
+                    .padding(.vertical, 6)
+
+                HStack(spacing: 8) {
+                    Button {
+                        triggerBtAction(token: "announce", successMessage: String(localized: "已汇报")) {
+                            await onForceBtAnnounce(task.gid)
+                        }
+                    } label: {
+                        if btActionToken == "announce" {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Label(String(localized: "重新汇报"), systemImage: "antenna.radiowaves.left.and.right")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .maltexGlassButtonStyle(prominent: false)
+                    .controlSize(.small)
+                    .disabled(btActionToken != nil)
+
+                    Button {
+                        triggerBtAction(token: "recheck", successMessage: String(localized: "已触发校验")) {
+                            await onForceBtRecheck(task.gid)
+                        }
+                    } label: {
+                        if btActionToken == "recheck" {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Label(String(localized: "校验完整性"), systemImage: "checkmark.shield")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .maltexGlassButtonStyle(prominent: false)
+                    .controlSize(.small)
+                    .disabled(btActionToken != nil)
+                }
+
+                if let btActionFeedback {
+                    Text(btActionFeedback)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                }
+            }
+        }
+    }
+
+    private func triggerBtAction(
+        token: String,
+        successMessage: String,
+        action: @escaping () async -> Bool
+    ) {
+        btActionToken = token
+        btActionFeedback = nil
+        Task { @MainActor in
+            let ok = await action()
+            btActionToken = nil
+            btActionFeedback = ok ? successMessage : String(localized: "操作失败，请稍后重试")
+            if ok {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if btActionFeedback == successMessage {
+                    btActionFeedback = nil
                 }
             }
         }

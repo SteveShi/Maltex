@@ -116,11 +116,11 @@ struct SettingsSection<Content: View>: View {
                 content
             }
             .padding()
-            .background(Color.white.opacity(0.05))
+            .background(Color.primary.opacity(0.04))
             .cornerRadius(15)
             .overlay(
                 RoundedRectangle(cornerRadius: 15)
-                    .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
+                    .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
             )
         }
         .padding(.bottom, 24)
@@ -130,6 +130,17 @@ struct SettingsSection<Content: View>: View {
 struct GeneralSettingsView: View {
     @EnvironmentObject var settings: SettingsStore
     @EnvironmentObject var taskStore: TaskStore
+
+    private var isAria2NextSelected: Bool {
+        settings.aria2BinarySource == .bundledAria2Next
+            || (settings.aria2BinarySource == .custom && taskStore.isConnected && taskStore.engineCapabilities.isAria2Next)
+    }
+
+    private var speedLimitDescription: LocalizedStringKey {
+        isAria2NextSelected
+            ? "0 为不限；支持 K/M/G 与小数（如 1.5M）"
+            : "0 为不限；支持整数 K/M（如 512K、2M）"
+    }
 
     var body: some View {
         ScrollView {
@@ -166,12 +177,12 @@ struct GeneralSettingsView: View {
                         }
                     }
 
-                    AlignedFormRow("单服务器连接数", description: "每个服务器开启的最大线程数") {
+                    AlignedFormRow("单服务器连接数", description: "每个服务器开启的最大线程数（最高 128）") {
                         HStack {
                             TextField("", value: $settings.maxConnectionPerServer, format: .number)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 60)
-                            Stepper("", value: $settings.maxConnectionPerServer, in: 1...64)
+                            Stepper("", value: $settings.maxConnectionPerServer, in: 1...128)
                                 .labelsHidden()
                             Spacer()
                         }
@@ -179,7 +190,7 @@ struct GeneralSettingsView: View {
                 }
 
                 SettingsSection("速度限制") {
-                    AlignedFormRow("上限下载网速", description: "0 为不限；支持 K/M，小数需 aria2-next") {
+                    AlignedFormRow("上限下载网速", description: speedLimitDescription) {
                         HStack {
                             TextField("0", text: $settings.maxOverallDownloadLimit)
                                 .textFieldStyle(.roundedBorder)
@@ -189,7 +200,7 @@ struct GeneralSettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
-                    AlignedFormRow("上限上传网速", description: "0 为不限；支持 K/M，小数需 aria2-next") {
+                    AlignedFormRow("上限上传网速", description: speedLimitDescription) {
                         HStack {
                             TextField("0", text: $settings.maxOverallUploadLimit)
                                 .textFieldStyle(.roundedBorder)
@@ -234,6 +245,16 @@ struct GeneralSettingsView: View {
                             }
                             .labelsHidden()
                             .frame(width: 160)
+                        }
+                        AlignedFormRow("外观模式") {
+                            Picker("", selection: $settings.appearanceMode) {
+                                ForEach(SettingsStore.AppearanceMode.allCases) { mode in
+                                    Text(mode.localizedName).tag(mode)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .frame(width: 220)
                         }
                     }
                 }
@@ -381,6 +402,11 @@ struct Aria2SettingsView: View {
         }
     }
 
+    private var isAria2NextSelected: Bool {
+        settings.aria2BinarySource == .bundledAria2Next
+            || (settings.aria2BinarySource == .custom && taskStore.isConnected && taskStore.engineCapabilities.isAria2Next)
+    }
+
     private var overviewSection: some View {
         Group {
             SettingsSection("内核控制") {
@@ -398,6 +424,35 @@ struct Aria2SettingsView: View {
                 AlignedFormRow("内核来源") {
                     Text(settings.aria2BinarySource.localizedName)
                         .font(.system(size: 13))
+                }
+
+                if taskStore.isConnected && taskStore.engineCapabilities.isVerified {
+                    AlignedFormRow("探测到内核版本") {
+                        Text(taskStore.engineCapabilities.displayName)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(.primary)
+                    }
+
+                    AlignedFormRow("内核能力") {
+                        HStack(spacing: 6) {
+                            if taskStore.engineCapabilities.isAria2Next {
+                                if taskStore.engineCapabilities.supportsExperimentalLinks {
+                                    InspectorTagPill(text: "ED2K", tint: .accentColor)
+                                }
+                                if taskStore.engineCapabilities.supportsMediaDownloads {
+                                    InspectorTagPill(text: "HLS/DASH", tint: .purple)
+                                }
+                                if taskStore.engineCapabilities.supportsBtExtendedActions {
+                                    InspectorTagPill(text: String(localized: "BT 扩展"), tint: .green)
+                                }
+                                if taskStore.engineCapabilities.supportsMoveDownload {
+                                    InspectorTagPill(text: String(localized: "移动目录"), tint: .orange)
+                                }
+                            } else {
+                                InspectorTagPill(text: String(localized: "标准兼容"), tint: .secondary)
+                            }
+                        }
+                    }
                 }
 
                 AlignedFormRow("随软件启动内核") {
@@ -509,10 +564,20 @@ struct Aria2SettingsView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 220)
             }
-            AlignedFormRow("使用 HTTPS 连接", description: "仅在 Aria2 RPC 配置了 TLS 证书时启用") {
-                Toggle("", isOn: $settings.rpcSSL)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
+            if !isAria2NextSelected {
+                AlignedFormRow("使用 HTTPS 连接", description: "仅在 Aria2 RPC 配置了 TLS 证书时启用") {
+                    Toggle("", isOn: $settings.rpcSSL)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                }
+            } else if settings.rpcSSL {
+                AlignedFormRow("使用 HTTPS 连接", description: "aria2-next v3 已移除 RPC TLS，建议关闭") {
+                    Button("关闭 HTTPS") {
+                        settings.rpcSSL = false
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
             }
             AlignedFormRow("监听所有地址") {
                 Toggle("", isOn: $settings.rpcListenAll)
@@ -570,13 +635,17 @@ struct Aria2SettingsView: View {
                 }
                 .frame(width: 120)
             }
-            numericRow("磁盘缓存", value: $settings.diskCache, unit: "MB")
+            if !isAria2NextSelected {
+                numericRow("磁盘缓存", value: $settings.diskCache, unit: "MB")
+            }
             numericRow("保存会话间隔", value: $settings.saveSessionInterval, unit: "秒")
             numericRow("最大下载结果", value: $settings.maxDownloadResult, unit: "项")
             toggleRow("断点续传", isOn: $settings.continueDownloads)
             toggleRow("自动重命名", isOn: $settings.autoFileRenaming)
             toggleRow("允许覆盖文件", isOn: $settings.allowOverwrite)
-            toggleRow("Content-Disposition UTF-8", isOn: $settings.contentDispositionDefaultUTF8)
+            if !isAria2NextSelected {
+                toggleRow("Content-Disposition UTF-8", isOn: $settings.contentDispositionDefaultUTF8)
+            }
         }
     }
 
@@ -590,7 +659,11 @@ struct Aria2SettingsView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3))
                     )
-                Text("每行输入一个 aria2c 参数，例如 --summary-interval=0")
+                Text(
+                    isAria2NextSelected
+                        ? "每行输入一个 aria2-next 参数，例如 --summary-interval=0"
+                        : "每行输入一个 aria2c 参数，例如 --summary-interval=0"
+                )
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -629,7 +702,12 @@ struct Aria2SettingsView: View {
     }
 
     private func speedLimitRow(_ title: LocalizedStringKey, value: Binding<String>) -> some View {
-        AlignedFormRow(title, description: "0 为不限；支持 K/M，小数需 aria2-next") {
+        AlignedFormRow(
+            title,
+            description: isAria2NextSelected
+                ? "0 为不限；支持 K/M/G 与小数（如 1.5M）"
+                : "0 为不限；支持整数 K/M（如 512K、2M）"
+        ) {
             HStack {
                 TextField("0", text: value)
                     .textFieldStyle(.roundedBorder)
@@ -718,19 +796,29 @@ struct BTSettingsView: View {
         return String(localized: "上次同步: \(formatter.string(from: date))")
     }
 
+    private var isAria2NextSelected: Bool {
+        settings.aria2BinarySource == .bundledAria2Next
+            || (settings.aria2BinarySource == .custom && taskStore.isConnected && taskStore.engineCapabilities.isAria2Next)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SettingsSection("节点与端口") {
-                    AlignedFormRow("BT 监听端口") {
+                    AlignedFormRow(
+                        "BT 监听端口",
+                        description: isAria2NextSelected ? "同时用于 DHT 与 uTP" : nil
+                    ) {
                         TextField("", value: $settings.btPort, format: .number)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 80)
                     }
-                    AlignedFormRow("DHT 监听端口") {
-                        TextField("", value: $settings.dhtPort, format: .number)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 80)
+                    if !isAria2NextSelected {
+                        AlignedFormRow("DHT 监听端口") {
+                            TextField("", value: $settings.dhtPort, format: .number)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 80)
+                        }
                     }
                 }
 
@@ -740,15 +828,24 @@ struct BTSettingsView: View {
 
                 SettingsSection("进阶设置") {
                     VStack(alignment: .leading, spacing: 12) {
-                        Toggle("保存磁力链接元数据为种子文件 (.torrent)", isOn: $settings.btSaveMetadata)
+                        if !isAria2NextSelected {
+                            Toggle("保存磁力链接元数据为种子文件 (.torrent)", isOn: $settings.btSaveMetadata)
+                        }
                         Toggle("自动开始下载磁力链接", isOn: $settings.btAutoStart)
-                        Toggle("强制 BT 加密 (BT Require Crypto)", isOn: $settings.btForceEncryption)
+                        Toggle(
+                            isAria2NextSelected
+                                ? "强制 BT 加密（--bt-encryption=required）"
+                                : "强制 BT 加密 (BT Require Crypto)",
+                            isOn: $settings.btForceEncryption
+                        )
                         Toggle("启动时自动同步 Tracker", isOn: $settings.autoSyncTracker)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Toggle("统计并发时排除仅做种任务", isOn: $settings.detachShareOnly)
-                            Text("仅 aria2-next 生效（--detach-share-only），适用于 BT 与 ED2K")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                        if isAria2NextSelected {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Toggle("统计并发时排除仅做种任务", isOn: $settings.detachShareOnly)
+                                Text("仅 aria2-next 生效（--detach-share-only），适用于 BT 与 ED2K")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
                         }
                     }
                     .padding(.top, 4)
@@ -765,14 +862,16 @@ struct BTSettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    AlignedFormRow("Peer 速度下限") {
-                        HStack {
-                            TextField("", value: $settings.btRequestPeerSpeedLimit, format: .number)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                            Text("KB/s")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                    if !isAria2NextSelected {
+                        AlignedFormRow("Peer 速度下限") {
+                            HStack {
+                                TextField("", value: $settings.btRequestPeerSpeedLimit, format: .number)
+                                    .textFieldStyle(.roundedBorder)
+                                    .frame(width: 80)
+                                Text("KB/s")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     AlignedFormRow("分享率") {
