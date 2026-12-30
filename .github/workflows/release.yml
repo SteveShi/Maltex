@@ -9,13 +9,15 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'macOS runner label (Apple Silicon)'
+        description: 'macOS runner label (cross-compiles arm64 app)'
         type: choice
-        default: 'macos-26'
+        default: 'macos-26-intel'
         options:
+          - macos-26-intel
           - macos-26
           - xcode-27
           - macos-15
+          - macos-15-intel
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -63,7 +65,7 @@ jobs:
     name: Build and Release
     needs: inspect
     if: needs.inspect.outputs.skipped != 'true'
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     permissions:
       contents: write
 
