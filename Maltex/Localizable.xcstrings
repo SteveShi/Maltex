@@ -1781,6 +1781,23 @@
         }
       }
     },
+    "修正协议与依赖说明": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aligned License & Dependency Docs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正协议与依赖说明"
+          }
+        }
+      }
+    },
     "偏好存储与测试环境严格隔离": {
       "extractionState": "manual",
       "localizations": {
@@ -3442,6 +3459,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "媒体状态"
+          }
+        }
+      }
+    },
+    "完善任务检查器英文翻译": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete Task Inspector Translations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完善任务检查器英文翻译"
           }
         }
       }
@@ -5834,6 +5868,23 @@
         }
       }
     },
+    "欢迎使用 Maltex 1.2.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Maltex 1.2.9"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 Maltex 1.2.9"
+          }
+        }
+      }
+    },
     "正在上传": {
       "extractionState": "manual",
       "localizations": {
@@ -6224,6 +6275,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "点播"
+          }
+        }
+      }
+    },
+    "焕新中英文 README 与实机截图": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshed Bilingual READMEs & Screenshots"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "焕新中英文 README 与实机截图"
           }
         }
       }
@@ -6920,6 +6988,23 @@
         }
       }
     },
+    "统一 README 与致谢声明中的 MITNC-1.1 许可证信息，并更新直接与间接依赖清单。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated MITNC-1.1 license references and clarified direct vs. transitive dependencies across README and ACKNOWLEDGEMENTS."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统一 README 与致谢声明中的 MITNC-1.1 许可证信息，并更新直接与间接依赖清单。"
+          }
+        }
+      }
+    },
     "网络与代理": {
       "extractionState": "manual",
       "localizations": {
@@ -7034,6 +7119,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nodes and Ports"
+          }
+        }
+      }
+    },
+    "补充深浅色模式、任务检查器、引擎与 BitTorrent 设置的中英文脱敏界面预览，并同步 v1.2.x 全部新特性与快捷键。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added desensitized Light & Dark Mode screenshots for both English and Chinese READMEs and updated v1.2.x features and shortcuts."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补充深浅色模式、任务检查器、引擎与 BitTorrent 设置的中英文脱敏界面预览，并同步 v1.2.x 全部新特性与快捷键。"
+          }
+        }
+      }
+    },
+    "补齐检查器英文翻译、更新脱敏界面文档与许可声明": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete Inspector translations, updated README screenshots, and license docs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补齐检查器英文翻译、更新脱敏界面文档与许可声明"
+          }
+        }
+      }
+    },
+    "补齐概览页中「剩余时间」与「添加时间」缺失的英文词条，消除英文界面下的中英混排。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added missing English localizations for Time Remaining and Added in the Overview tab."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补齐概览页中「剩余时间」与「添加时间」缺失的英文词条，消除英文界面下的中英混排。"
           }
         }
       }

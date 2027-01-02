@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.9] - 2027-01-02
+
+### Fixed
+- Added missing English localizations for `Time Remaining` (`剩余时间`) and `Added` (`添加时间`) in the Task Inspector Overview tab.
+
+### Changed
+- Updated `README.md` and `README-CN.md` to reflect the current `v1.2.x` feature set, Liquid Glass UI, native sidebar Settings, keyboard shortcuts, and `Xcode 16.0+` / `Swift 6.0` prerequisites, adding desensitized Light & Dark Mode screenshots for both languages under `assets/screenshots/`.
+- Aligned license and dependency documentation across `README.md`, `README-CN.md`, and `ACKNOWLEDGEMENTS.md` to accurately reflect `MITNC-1.1`, direct dependencies (`Aria2Kit`, `AnyCodable`, `Sparkle`), the updated `baptistecdr/Aria2Kit` URL, and transitive `Alamofire`.
+
+---
+
+### Chinese
+### 修复
+- 补齐任务检查器概览页中「剩余时间」（`Time Remaining`）与「添加时间」（`Added`）缺失的英文翻译词条。
+
+### 变更
+- 更新 `README.md` 与 `README-CN.md` 至当前 `v1.2.x` 现状，补充 Liquid Glass 原生材质、侧边栏五分类设置、快捷键及 `Xcode 16.0+` / `Swift 6.0` 构建要求，并新增中英文深浅色脱敏界面截图（位于 `assets/screenshots/`）。
+- 统一 `README.md`、`README-CN.md` 与 `ACKNOWLEDGEMENTS.md` 的 `MITNC-1.1` 协议说明，补齐直接依赖 `AnyCodable`、修正 `baptistecdr/Aria2Kit` 地址，并将 `Alamofire` 标注为间接依赖。
+
+---
+
 ## [1.2.8] - 2026-12-31
 
 ### Changed
