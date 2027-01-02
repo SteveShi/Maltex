@@ -2594,6 +2594,17 @@
         }
       }
     },
+    "剩余时间": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time Remaining"
+          }
+        }
+      }
+    },
     "升级实验内核至重写核心 v3.1.5，接入移动下载目录、单 GID 磁力选文件、BT 单文件优先级/重汇报/重校验与原生 HLS/DASH 媒体下载，并基于运行时探测严格隔离双内核参数与设置。": {
       "extractionState": "manual",
       "localizations": {
@@ -6140,6 +6151,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed to Add Download: %@"
+          }
+        }
+      }
+    },
+    "添加时间": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
           }
         }
       }

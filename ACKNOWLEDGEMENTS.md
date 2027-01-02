@@ -8,7 +8,7 @@ Maltex 基于开源软件构建。以下是 Maltex 使用的开源组件与项�
 
 ## Maltex
 
-- **License / 协议**: [MIT License](./LICENSE)
+- **License / 协议**: [MIT + No Capture License (MITNC-1.1)](./LICENSE) (source-available, not OSI open source / 源码可用协议，非 OSI 开源协议)
 - **Copyright / 版权**: Copyright (c) Steve Shi
 
 ---
@@ -46,10 +46,17 @@ Software update framework for macOS.
 
 Swift wrapper for aria2 JSON-RPC protocol.
 
-- **Project / 项目**: [Aria2Kit](https://github.com/matsuba/Aria2Kit)
+- **Project / 项目**: [Aria2Kit](https://github.com/baptistecdr/Aria2Kit)
 - **License / 协议**: MIT License
 
-### Alamofire
+### AnyCodable
+
+Type-erased wrappers for `Encodable`, `Decodable`, and `Codable` values.
+
+- **Project / 项目**: [AnyCodable](https://github.com/Flight-School/AnyCodable)
+- **License / 协议**: MIT License
+
+### Alamofire (transitive via Aria2Kit / 通过 Aria2Kit 间接引入)
 
 Elegant HTTP Networking in Swift.
 
